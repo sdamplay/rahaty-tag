@@ -13,12 +13,13 @@
 
 ---
 
-## 📦 رابط الكود المباشر (Global CDN URLs)
+## 📦 رابط الكود المباشر (Vercel Edge CDN URL)
 
-| الشبكة | الرابط |
-| :--- | :--- |
-| **jsDelivr CDN (الأسرع عالمياً - سيرفرات دبي والمغرب)** | `https://cdn.jsdelivr.net/gh/sdamplay/rahaty-tag@main/rahaty-tag.js` |
-| **GitHub Pages** | `https://sdamplay.github.io/rahaty-tag/rahaty-tag.js` |
+```
+https://rahaty-tag.vercel.app/rahaty-tag.js
+```
+- **المستودع خاص 100% (Private Repository)**: لا يمكن لأي منافس أو شخص خارج فريقك رؤية البكسلات أو الأرقام أو الكود.
+- **سريع جداً (Global Edge CDN)**: يتم توزيعه عبر شبكة Vercel العالمية مع دعم كامل لـ CORS والتحديث التلقائي الفوري.
 
 ---
 
@@ -30,13 +31,13 @@
 #### 🇦🇪 لفانلز الإمارات (COD UAE):
 ```html
 <!-- Rahaty Global Tag Manager (UAE) -->
-<script src="https://cdn.jsdelivr.net/gh/sdamplay/rahaty-tag@main/rahaty-tag.js?country=UAE"></script>
+<script src="https://rahaty-tag.vercel.app/rahaty-tag.js?country=UAE"></script>
 ```
 
 #### 🇲🇦 لفانلز المغرب (COD MA):
 ```html
 <!-- Rahaty Global Tag Manager (Morocco) -->
-<script src="https://cdn.jsdelivr.net/gh/sdamplay/rahaty-tag@main/rahaty-tag.js?country=MA"></script>
+<script src="https://rahaty-tag.vercel.app/rahaty-tag.js?country=MA"></script>
 ```
 
 ---
