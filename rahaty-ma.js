@@ -80,7 +80,8 @@
       path.includes('thankyou') ||
       path.includes('order-confirmed') ||
       path.includes('confirmation') ||
-      path.includes('merci')
+      path.includes('thank')
+      path.includes('congrats')
     ) {
       return true;
     }
