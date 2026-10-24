@@ -1,61 +1,162 @@
 /**
  * ============================================================================
- * 🚀 RAHATY STORE — CENTRAL PIXEL & TRACKING MANAGER (TAG HUB v1.0)
+ * 🚀 RAHATY STORE — UNIVERSAL CENTRAL TRACKING & PIXEL TAG (v2.0)
  * ============================================================================
- * One script to rule all funnels!
- * Paste this single script once in Funnelish (Global Settings & Funnel Steps).
- * When you change your WhatsApp number, Snap Pixel, Meta Pixel, or TikTok Pixel,
- * you only update it RIGHT HERE in this configuration block.
- * All your Funnelish funnels and Shopify stores update automatically!
+ * Smart multi-country tracking tag for all Rahaty Funnels & Stores.
+ * Supports: UAE 🇦🇪, Saudi Arabia 🇸🇦, Kuwait 🇰🇼, Qatar 🇶🇦, Morocco 🇲🇦, Oman 🇴🇲, Bahrain 🇧🇭.
  * 
- * Hosted on GitHub & CDN: https://github.com/sdamplay/rahaty-tag
- * CDN URL: https://cdn.jsdelivr.net/gh/sdamplay/rahaty-tag@main/rahaty-tag.js
+ * Auto-detects the country via:
+ * 1. Script tag attribute: data-country="SA"
+ * 2. URL query param: ?country=KW or ?country=QA
+ * 3. Page currency / domain auto-detection (SAR, KWD, QAR, AED, MAD)
+ * 
+ * Production URL: https://rahaty-tag.vercel.app/rahaty-tag.js
  * ============================================================================
  */
 
 (function (window, document) {
   'use strict';
 
-  // Prevent multiple executions on the same page
   if (window.__RAHATY_TAG_LOADED__) return;
   window.__RAHATY_TAG_LOADED__ = true;
 
   // ==========================================================================
-  // ⚙️ 1. CENTRAL CONFIGURATION (EDIT YOUR NUMBERS & PIXELS HERE)
+  // ⚙️ 1. CENTRAL MULTI-COUNTRY CONFIGURATION
   // ==========================================================================
-  const RAHATY_CONFIG = {
+  const RAHATY_COUNTRIES = {
     // 🇦🇪 UNITED ARAB EMIRATES (COD UAE)
     UAE: {
       countryName: "الإمارات",
       currency: "درهم",
-      whatsappNumber: "13073551993",              // 💬 UAE WhatsApp Number (digits only, e.g. 13073551993 or 9715XXXXXXXX)
-      metaPixelId: "1541768904393736",             // 🔵 Meta (Facebook) Pixel ID
-      snapPixelId: "6acab76a-fc98-41da-a75a-e96410169595", // 🟡 Snap Pixel ID
-      tiktokPixelId: "CMLVVQRC77UDUQCEL31G",       // ⚫ TikTok Pixel ID
+      phoneCode: "971",
+      whatsappNumber: "13073551993",              // 💬 UAE WhatsApp Number
+      metaPixelId: "1541768904393736",             // 🔵 UAE Meta Pixel ID
+      snapPixelId: "6acab76a-fc98-41da-a75a-e96410169595", // 🟡 UAE Snap Pixel ID
+      tiktokPixelId: "CMLVVQRC77UDUQCEL31G",       // ⚫ UAE TikTok Pixel ID
       
-      // Social Proof Notification Popups
       socialProof: {
         enabled: true,
-        position: "right",                         // "left" or "right"
+        position: "right",
         bottomPx: 75,
         maxWidth: 320,
-        showMs: 5200,                             // How long popup stays visible (ms)
+        showMs: 5200,
         fadeMs: 450,
-        minDelayMs: 12000,                        // Minimum delay between popups
-        maxDelayMs: 22000,                        // Maximum delay between popups
-        initialDelayMs: [5000, 9000],             // Random delay before first popup
+        minDelayMs: 12000,
+        maxDelayMs: 22000,
+        initialDelayMs: [5000, 9000],
         visitorsRange: [12, 79],
         cities: ["دبي", "أبوظبي", "الشارقة", "العين", "عجمان", "رأس الخيمة", "الفجيرة", "أم القيوين"],
         names: ["محمد", "أم راشد", "فاطمة", "سالم", "أم محمد", "ناصر", "مريم", "خالد", "راشد", "عائشة", "حمد", "شيخة"],
         initials: ["أ.", "م.", "س.", "ف.", "ن.", "ر.", "ع."]
       },
 
-      // Thank You Page Settings
       thankYou: {
-        autoRedirectWhatsApp: true,               // Auto-redirect to WhatsApp on thank you page
-        redirectDelaySeconds: 4,                  // Delay in seconds before redirecting
-        showRedirectNotice: true,                 // Show countdown toast to buyer
-        supportPhoneFallback: "13073551993"
+        autoRedirectWhatsApp: true,
+        redirectDelaySeconds: 4,
+        showRedirectNotice: true,
+        noticeText: "جاري تحويلك إلى واتساب لتأكيد طلبك وتثبيته... 💬"
+      }
+    },
+
+    // 🇸🇦 SAUDI ARABIA (COD SA / KSA)
+    SA: {
+      countryName: "السعودية",
+      currency: "ريال",
+      phoneCode: "966",
+      whatsappNumber: "966500000000",             // 💬 Saudi WhatsApp Number (Update when launching SA)
+      metaPixelId: "",                             // 🔵 SA Meta Pixel ID
+      snapPixelId: "",                             // 🟡 SA Snap Pixel ID
+      tiktokPixelId: "",                           // ⚫ SA TikTok Pixel ID
+      
+      socialProof: {
+        enabled: true,
+        position: "right",
+        bottomPx: 75,
+        maxWidth: 320,
+        showMs: 5200,
+        fadeMs: 450,
+        minDelayMs: 12000,
+        maxDelayMs: 22000,
+        initialDelayMs: [5000, 9000],
+        visitorsRange: [14, 85],
+        cities: ["الرياض", "جدة", "مكة المكرمة", "المدينة المنورة", "الدمام", "الخبر", "الظهران", "تبوك", "أبها", "خميس مشيط", "الطائف", "بريدة", "عنيزة", "حائل", "نجران", "جازان"],
+        names: ["محمد", "عبدالله", "سعد", "فهد", "خالد", "سلطان", "فيصل", "سارة", "نورة", "ريم", "هند", "منى", "أم سعود", "أم خالد"],
+        initials: ["أ.", "م.", "س.", "ف.", "ن.", "ر.", "ع."]
+      },
+
+      thankYou: {
+        autoRedirectWhatsApp: true,
+        redirectDelaySeconds: 4,
+        showRedirectNotice: true,
+        noticeText: "جاري تحويلك إلى واتساب لتأكيد طلبك وتثبيته... 💬"
+      }
+    },
+
+    // 🇰🇼 KUWAIT (COD KW)
+    KW: {
+      countryName: "الكويت",
+      currency: "د.ك",
+      phoneCode: "965",
+      whatsappNumber: "96500000000",              // 💬 Kuwait WhatsApp Number (Update when launching KW)
+      metaPixelId: "",                             // 🔵 KW Meta Pixel ID
+      snapPixelId: "",                             // 🟡 KW Snap Pixel ID
+      tiktokPixelId: "",                           // ⚫ KW TikTok Pixel ID
+      
+      socialProof: {
+        enabled: true,
+        position: "right",
+        bottomPx: 75,
+        maxWidth: 320,
+        showMs: 5200,
+        fadeMs: 450,
+        minDelayMs: 12000,
+        maxDelayMs: 22000,
+        initialDelayMs: [5000, 9000],
+        visitorsRange: [10, 65],
+        cities: ["مدينة الكويت", "حولي", "السالمية", "الفروانية", "الجهراء", "الأحمدي", "مبارك الكبير", "صباح السالم", "الرميثية", "سلوى", "كيفان", "الروضة"],
+        names: ["أحمد", "يوسف", "عبدالرحمن", "بدر", "فهد", "علي", "سارة", "دلال", "أم بدر", "أم يوسف", "فاطمة", "مريم", "شيخة"],
+        initials: ["أ.", "م.", "س.", "ف.", "ن.", "ر.", "ع."]
+      },
+
+      thankYou: {
+        autoRedirectWhatsApp: true,
+        redirectDelaySeconds: 4,
+        showRedirectNotice: true,
+        noticeText: "جاري تحويلك إلى واتساب لتأكيد طلبك وتثبيته... 💬"
+      }
+    },
+
+    // 🇶🇦 QATAR (COD QA)
+    QA: {
+      countryName: "قطر",
+      currency: "ريال",
+      phoneCode: "974",
+      whatsappNumber: "97400000000",              // 💬 Qatar WhatsApp Number (Update when launching QA)
+      metaPixelId: "",                             // 🔵 QA Meta Pixel ID
+      snapPixelId: "",                             // 🟡 QA Snap Pixel ID
+      tiktokPixelId: "",                           // ⚫ QA TikTok Pixel ID
+      
+      socialProof: {
+        enabled: true,
+        position: "right",
+        bottomPx: 75,
+        maxWidth: 320,
+        showMs: 5200,
+        fadeMs: 450,
+        minDelayMs: 12000,
+        maxDelayMs: 22000,
+        initialDelayMs: [5000, 9000],
+        visitorsRange: [10, 60],
+        cities: ["الدوحة", "الريان", "الوكرة", "الخور", "أم صلال", "الظعاين", "الشمال", "الشحانية", "لوسيل", "اللؤلؤة"],
+        names: ["محمد", "حمد", "عبدالله", "جاسم", "علي", "راشد", "سارة", "موزة", "مريم", "نورة", "أم حمد", "أم جاسم"],
+        initials: ["أ.", "م.", "س.", "ف.", "ن.", "ر.", "ع."]
+      },
+
+      thankYou: {
+        autoRedirectWhatsApp: true,
+        redirectDelaySeconds: 4,
+        showRedirectNotice: true,
+        noticeText: "جاري تحويلك إلى واتساب لتأكيد طلبك وتثبيته... 💬"
       }
     },
 
@@ -63,7 +164,8 @@
     MA: {
       countryName: "المغرب",
       currency: "درهم",
-      whatsappNumber: "212600000000",             // 💬 MA WhatsApp Number (Update when launching MA)
+      phoneCode: "212",
+      whatsappNumber: "212600000000",             // 💬 Morocco WhatsApp Number (Update when launching MA)
       metaPixelId: "",                             // 🔵 MA Meta Pixel ID
       snapPixelId: "",                             // 🟡 MA Snap Pixel ID
       tiktokPixelId: "",                           // ⚫ MA TikTok Pixel ID
@@ -79,8 +181,8 @@
         maxDelayMs: 22000,
         initialDelayMs: [5000, 9000],
         visitorsRange: [12, 79],
-        cities: ["الدار البيضاء", "الرباط", "مراكش", "طنجة", "فاس", "أكادير", "القنيطرة", "مكناس", "وجدة", "تطوان"],
-        names: ["محمد", "ياسين", "فاطمة الزهراء", "عمر", "حمزة", "إيمان", "سناء", "يوسف", "سلمى", "أمين", "خديجة"],
+        cities: ["الدار البيضاء", "الرباط", "مراكش", "طنجة", "فاس", "أكادير", "القنيطرة", "مكناس", "وجدة", "تطوان", "الناظور", "المحمدية"],
+        names: ["محمد", "ياسين", "فاطمة الزهراء", "عمر", "حمزة", "إيمان", "سناء", "يوسف", "سلمى", "أمين", "خديجة", "أيوب", "مروى"],
         initials: ["أ.", "م.", "س.", "ف.", "ن.", "ر.", "ع."]
       },
 
@@ -88,72 +190,119 @@
         autoRedirectWhatsApp: true,
         redirectDelaySeconds: 4,
         showRedirectNotice: true,
-        supportPhoneFallback: "212600000000"
+        noticeText: "جاري تحويلك إلى واتساب لتأكيد طلبك وتثبيته... 💬"
       }
     }
   };
 
+  // Helper alias normalization (e.g. KSA -> SA, AE -> UAE)
+  function normalizeCountryCode(code) {
+    if (!code) return 'UAE';
+    const c = code.trim().toUpperCase();
+    if (c === 'KSA' || c === 'SA' || c === 'SAUDI') return 'SA';
+    if (c === 'AE' || c === 'UAE' || c === 'EMIRATES') return 'UAE';
+    if (c === 'KW' || c === 'KUWAIT') return 'KW';
+    if (c === 'QA' || c === 'QATAR') return 'QA';
+    if (c === 'MA' || c === 'MOROCCO') return 'MA';
+    return c;
+  }
+
   // ==========================================================================
-  // 🧭 2. COUNTRY & ENVIRONMENT RESOLUTION
+  // 🧭 2. ADVANCED SMART COUNTRY RESOLUTION ENGINE
   // ==========================================================================
   function resolveCountry() {
-    // 1. Explicit window override: window.RAHATY_COUNTRY = "UAE"
-    if (window.RAHATY_COUNTRY && RAHATY_CONFIG[window.RAHATY_COUNTRY.toUpperCase()]) {
-      return window.RAHATY_COUNTRY.toUpperCase();
+    // Priority 1: Window global override: window.RAHATY_COUNTRY = "SA"
+    if (window.RAHATY_COUNTRY) {
+      const code = normalizeCountryCode(window.RAHATY_COUNTRY);
+      if (RAHATY_COUNTRIES[code]) return code;
     }
 
-    // 2. Script tag attribute: data-country="UAE" or data-country="MA"
+    // Priority 2: Current Script attributes & URL parameters
     const currentScript = document.currentScript || (function () {
-      const scripts = document.querySelectorAll('script[src*="rahaty-tag"]');
+      const scripts = document.querySelectorAll('script[src*="rahaty"]');
       return scripts[scripts.length - 1];
     })();
 
-    if (currentScript) {
-      const attr = currentScript.getAttribute('data-country');
-      if (attr && RAHATY_CONFIG[attr.toUpperCase()]) {
-        return attr.toUpperCase();
+    if (currentScript && currentScript.src) {
+      const srcLower = currentScript.src.toLowerCase();
+
+      // Check script filename directly
+      if (srcLower.includes('rahaty-sa') || srcLower.includes('rahaty-ksa')) return 'SA';
+      if (srcLower.includes('rahaty-kw') || srcLower.includes('rahaty-kuwait')) return 'KW';
+      if (srcLower.includes('rahaty-qa') || srcLower.includes('rahaty-qatar')) return 'QA';
+      if (srcLower.includes('rahaty-ma') || srcLower.includes('rahaty-morocco')) return 'MA';
+      if (srcLower.includes('rahaty-uae')) return 'UAE';
+
+      // Check data-country="SA"
+      const dataCountry = currentScript.getAttribute('data-country');
+      if (dataCountry) {
+        const code = normalizeCountryCode(dataCountry);
+        if (RAHATY_COUNTRIES[code]) return code;
       }
 
-      // 3. Script URL query param: rahaty-tag.js?country=MA
+      // Check ?country= query param
       try {
         const url = new URL(currentScript.src, window.location.href);
-        const queryCountry = url.searchParams.get('country');
-        if (queryCountry && RAHATY_CONFIG[queryCountry.toUpperCase()]) {
-          return queryCountry.toUpperCase();
+        const qCountry = url.searchParams.get('country');
+        if (qCountry) {
+          const code = normalizeCountryCode(qCountry);
+          if (RAHATY_COUNTRIES[code]) return code;
         }
       } catch (e) {}
     }
 
-    // 4. Domain / URL detection
+    // Priority 3: Page URL / Domain / Path detection
     const hostname = window.location.hostname.toLowerCase();
-    if (hostname.endsWith('.ma') || hostname.includes('-ma') || hostname.includes('/ma/')) {
+    const pathname = window.location.pathname.toLowerCase();
+
+    if (hostname.endsWith('.sa') || pathname.includes('/sa/') || pathname.includes('-sa')) return 'SA';
+    if (hostname.endsWith('.kw') || pathname.includes('/kw/') || pathname.includes('-kw')) return 'KW';
+    if (hostname.endsWith('.qa') || pathname.includes('/qa/') || pathname.includes('-qa')) return 'QA';
+    if (hostname.endsWith('.ma') || pathname.includes('/ma/') || pathname.includes('-ma')) return 'MA';
+    if (hostname.endsWith('.ae') || pathname.includes('/ae/') || pathname.includes('-ae')) return 'UAE';
+
+    // Priority 4: Smart DOM / Currency Scanner
+    const pageHtml = (document.body ? document.body.innerText : '') || '';
+
+    // Saudi currency check
+    if (pageHtml.includes('SAR') || pageHtml.includes('ر.س') || pageHtml.includes('ريال سعودي')) {
+      return 'SA';
+    }
+    // Kuwait currency check
+    if (pageHtml.includes('KWD') || pageHtml.includes('د.ك') || pageHtml.includes('دينار كويتي')) {
+      return 'KW';
+    }
+    // Qatar currency check
+    if (pageHtml.includes('QAR') || pageHtml.includes('ر.ق') || pageHtml.includes('ريال قطري')) {
+      return 'QA';
+    }
+    // Morocco currency check
+    if (pageHtml.includes('MAD') || pageHtml.includes('درهم مغربي')) {
       return 'MA';
     }
-    if (hostname.endsWith('.ae') || hostname.includes('-ae') || hostname.includes('/ae/')) {
+    // UAE currency check
+    if (pageHtml.includes('AED') || pageHtml.includes('د.إ') || pageHtml.includes('درهم إماراتي')) {
       return 'UAE';
     }
 
-    // Default to UAE
+    // Default Fallback: UAE
     return 'UAE';
   }
 
   const activeCountryCode = resolveCountry();
-  const config = RAHATY_CONFIG[activeCountryCode] || RAHATY_CONFIG.UAE;
+  const CONFIG = RAHATY_COUNTRIES[activeCountryCode] || RAHATY_COUNTRIES.UAE;
 
   // ==========================================================================
   // 🔎 3. PAGE TYPE DETECTION (THANK YOU vs REGULAR FUNNEL STEP)
   // ==========================================================================
   function isThankYouPage() {
-    // Check manual override
     if (window.__isThankYouPage === true) return true;
 
-    // Check script attribute
     const currentScript = document.currentScript;
     if (currentScript && currentScript.getAttribute('data-page') === 'thank-you') {
       return true;
     }
 
-    // Check URL path
     const path = window.location.pathname.toLowerCase();
     if (
       path.includes('thank-you') ||
@@ -165,13 +314,11 @@
       return true;
     }
 
-    // Check query params
     const search = window.location.search.toLowerCase();
     if (search.includes('thank_you') || search.includes('thankyou') || search.includes('order_id')) {
       return true;
     }
 
-    // Check DOM elements present on Funnelish Thank You pages
     if (document.querySelector('.os-items') || document.querySelector('.os-total')) {
       return true;
     }
@@ -183,7 +330,7 @@
   // 🔵 4. META (FACEBOOK) PIXEL INITIALIZER
   // ==========================================================================
   function initMetaPixel() {
-    if (!config.metaPixelId) return;
+    if (!CONFIG.metaPixelId) return;
 
     if (!window.fbq) {
       !(function (f, b, e, v, n, t, s) {
@@ -205,7 +352,7 @@
     }
 
     try {
-      window.fbq('init', config.metaPixelId);
+      window.fbq('init', CONFIG.metaPixelId);
       if (!isThankYouPage()) {
         window.fbq('track', 'PageView');
       }
@@ -218,7 +365,7 @@
   // 🟡 5. SNAP PIXEL INITIALIZER
   // ==========================================================================
   function initSnapPixel() {
-    if (!config.snapPixelId) return;
+    if (!CONFIG.snapPixelId) return;
 
     if (!window.snaptr) {
       (function (e, t, n) {
@@ -237,7 +384,7 @@
     }
 
     try {
-      window.snaptr('init', config.snapPixelId, {
+      window.snaptr('init', CONFIG.snapPixelId, {
         user_email: '__INSERT_USER_EMAIL__'
       });
       if (!isThankYouPage()) {
@@ -252,7 +399,7 @@
   // ⚫ 6. TIKTOK PIXEL INITIALIZER
   // ==========================================================================
   function initTikTokPixel() {
-    if (!config.tiktokPixelId) return;
+    if (!CONFIG.tiktokPixelId) return;
 
     if (!window.ttq) {
       !(function (w, d, t) {
@@ -305,7 +452,7 @@
     }
 
     try {
-      window.ttq.load(config.tiktokPixelId);
+      window.ttq.load(CONFIG.tiktokPixelId);
       if (!isThankYouPage()) {
         window.ttq.page();
       }
@@ -318,13 +465,12 @@
   // 💬 7. WHATSAPP BUTTON LINKER (#w-btn & .w-btn)
   // ==========================================================================
   function updateWhatsAppButtons() {
-    if (!config.whatsappNumber) return;
+    if (!CONFIG.whatsappNumber) return;
 
     const pageURL = window.location.href;
     const msg = encodeURIComponent(`السلام عليكم، انا بحاجة الى مساعدة: (${pageURL})`);
-    const targetHref = `https://wa.me/${config.whatsappNumber}?text=${msg}`;
+    const targetHref = `https://wa.me/${CONFIG.whatsappNumber}?text=${msg}`;
 
-    // Target elements: #w-btn, .w-btn, [data-wa-btn], and any existing wa.me anchor links
     const selectors = ['#w-btn', '.w-btn', '[data-wa-btn]', 'a[href*="wa.me"]'];
     selectors.forEach(function (sel) {
       const elements = document.querySelectorAll(sel);
@@ -343,13 +489,11 @@
     });
   }
 
-  // Bind WhatsApp buttons repeatedly during DOM hydration to catch dynamically rendered buttons
   function bindWhatsAppWatcher() {
     updateWhatsAppButtons();
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', updateWhatsAppButtons);
     }
-    // Re-check after 500ms, 1500ms, and 3000ms for Funnelish late renders
     [500, 1500, 3000].forEach(function (delay) {
       setTimeout(updateWhatsAppButtons, delay);
     });
@@ -359,9 +503,9 @@
   // 🔥 8. SOCIAL PROOF TOAST ENGINE
   // ==========================================================================
   function initSocialProof() {
-    const sp = config.socialProof;
+    const sp = CONFIG.socialProof;
     if (!sp || !sp.enabled) return;
-    if (isThankYouPage()) return; // Never distract on Thank You / Confirmation page
+    if (isThankYouPage()) return;
     if (window.__RAHATY_SOCIAL_PROOF__) return;
     window.__RAHATY_SOCIAL_PROOF__ = true;
 
@@ -401,7 +545,6 @@
       };
     }
 
-    // Inject Toast Styles
     const style = document.createElement('style');
     style.id = 'rahaty-sp-style';
     style.innerHTML = `
@@ -547,7 +690,6 @@
 
     console.log(`[Rahaty Tag] Processing Thank You Page for ${activeCountryCode}...`);
 
-    // 1. Immediately fire conversion events on all active ad networks
     try {
       if (window.fbq) {
         window.fbq('track', 'Lead');
@@ -564,17 +706,14 @@
       console.warn('[Rahaty Tag] Conversion Pixel Trigger Warning:', e);
     }
 
-    // 2. Check if WhatsApp auto-redirect is enabled
-    if (!config.thankYou || !config.thankYou.autoRedirectWhatsApp) return;
+    if (!CONFIG.thankYou || !CONFIG.thankYou.autoRedirectWhatsApp) return;
 
-    const delaySeconds = config.thankYou.redirectDelaySeconds || 4;
+    const delaySeconds = CONFIG.thankYou.redirectDelaySeconds || 4;
     const delayMs = delaySeconds * 1000;
 
-    // Optional: Render a reassuring countdown banner/toast
-    let bannerEl = null;
-    if (config.thankYou.showRedirectNotice) {
-      bannerEl = document.createElement('div');
-      bannerEl.id = 'rahaty-ty-redirect-notice';
+    if (CONFIG.thankYou.showRedirectNotice) {
+      const bannerEl = document.createElement('div');
+      bannerEl.id = 'rahaty-redirect-notice';
       bannerEl.style.cssText = `
         position: fixed;
         bottom: 24px;
@@ -597,19 +736,18 @@
       `;
       bannerEl.innerHTML = `
         <span style="font-size: 18px;">💬</span>
-        <span>جاري تحويلك إلى واتساب لتأكيد طلبك وتثبيته...</span>
+        <span>${CONFIG.thankYou.noticeText || 'جاري تحويلك إلى واتساب لتأكيد طلبك وتثبيته...'}</span>
       `;
       document.body.appendChild(bannerEl);
     }
 
-    // 3. Extract Order Details & Execute WhatsApp Redirect
     setTimeout(function () {
       const orderSummaryElement = document.querySelector('.os-items');
       const totalPriceElement = document.querySelector('.os-total');
 
       let productDetails = [];
       let totalPrice = '';
-      const currency = config.currency || 'درهم';
+      const currency = CONFIG.currency || 'درهم';
       const arabicOrdinals = [
         'الأول', 'التاني', 'التالت', 'الرابع', 'الخامس',
         'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر'
@@ -622,11 +760,8 @@
         productElements.forEach((product, index) => {
           const productName = product.textContent.trim();
           const rawPrice = priceElements[index] ? priceElements[index].textContent.trim() : '0';
+          const cleanPrice = rawPrice.replace(/د\.إ|AED|درهم|MAD|SAR|ر\.س|ريال|KWD|د\.ك|QAR|ر\.ق|;/gi, '').trim();
 
-          // Clean price (strip symbols/text)
-          const cleanPrice = rawPrice.replace(/د\.إ|AED|درهم|MAD|;/gi, '').trim();
-
-          // Add product only if not shipping fees
           if (productName && !productName.includes('رسوم الشحن') && !productName.includes('الشحن')) {
             productDetails.push({ name: productName, price: cleanPrice });
           }
@@ -634,10 +769,9 @@
       }
 
       if (totalPriceElement) {
-        totalPrice = totalPriceElement.textContent.replace(/Total|د\.إ|AED|درهم|MAD|;/gi, '').trim();
+        totalPrice = totalPriceElement.textContent.replace(/Total|د\.إ|AED|درهم|MAD|SAR|ر\.س|ريال|KWD|د\.ك|QAR|ر\.ق|;/gi, '').trim();
       }
 
-      // Build WhatsApp message
       let message = '';
       if (productDetails.length > 0) {
         const itemsList = productDetails
@@ -658,10 +792,7 @@ ${itemsList}
       }
 
       const encodedMessage = encodeURIComponent(message);
-      const targetPhone = config.whatsappNumber || config.thankYou.supportPhoneFallback;
-      const whatsappUrl = `https://api.whatsapp.com/send?phone=${targetPhone}&text=${encodedMessage}`;
-
-      // Redirect
+      const whatsappUrl = `https://api.whatsapp.com/send?phone=${CONFIG.whatsappNumber}&text=${encodedMessage}`;
       window.location.href = whatsappUrl;
     }, delayMs);
   }
@@ -670,22 +801,18 @@ ${itemsList}
   // ⚡ 10. BOOTSTRAP & LIFECYCLE DISPATCHER
   // ==========================================================================
   function bootstrap() {
-    console.log(`[Rahaty Tag Hub] Loaded successfully. Region: ${activeCountryCode}`);
+    console.log(`[Rahaty Universal Tag Hub] Loaded successfully. Detected Region: ${activeCountryCode} (${CONFIG.countryName})`);
 
-    // Always initialize pixels
     initMetaPixel();
     initSnapPixel();
     initTikTokPixel();
 
-    // Check if on Thank You page
     if (isThankYouPage()) {
       executeThankYouPage();
     } else {
-      // Normal Funnel Step: bind WhatsApp button & start social proof
       bindWhatsAppWatcher();
       initSocialProof();
 
-      // Funnelish dynamic SPA check: in case Funnelish transitions to thank you page without reload
       if (window.MutationObserver) {
         const observer = new MutationObserver(function () {
           if (!window.__RAHATY_THANKYOU_FIRED__ && isThankYouPage()) {
@@ -701,16 +828,15 @@ ${itemsList}
     }
   }
 
-  // Expose Global API for manual controls & debugging
   window.RahatyTag = {
-    version: '1.0.0',
+    version: '2.0.0',
     country: activeCountryCode,
-    config: config,
+    config: CONFIG,
+    countries: RAHATY_COUNTRIES,
     trackThankYou: executeThankYouPage,
     updateWhatsApp: updateWhatsAppButtons
   };
 
-  // Run on script load or DOM ready
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', bootstrap);
   } else {

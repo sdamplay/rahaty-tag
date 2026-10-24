@@ -1,44 +1,55 @@
-# 🚀 Rahaty Central Tag Manager & Tracking Hub
+# 🚀 Rahaty Universal Central Tag Manager (GCC & Arab Markets)
 
-نظام إدارة وتحديث البكسلات وأرقام الواتساب الموحد لمتاجر ومسارات راحتِي، مفصول لكل دولة على حدة:
-- 🇦🇪 **ملف الإمارات (COD UAE)**: [`rahaty-uae.js`](https://github.com/sdamplay/rahaty-tag/blob/main/rahaty-uae.js)
-- 🇲🇦 **ملف المغرب (COD MA)**: [`rahaty-ma.js`](https://github.com/sdamplay/rahaty-tag/blob/main/rahaty-ma.js)
-
-المستودع **خاص وسري 100% (Private Repository)** ويتم توزيعه عبر شبكة **Vercel Global Edge CDN** الآمنة.
+نظام إدارة وتحديث البكسلات وأرقام الواتساب الموحد لجميع مسارات وفانلز ومتاجر راحتِي.
+المستودع **خاص وسري 100% (Private Repository)** وموزع عبر شبكة **Vercel Global Edge CDN** فائقة السرعة.
 
 ---
 
-## 🇦🇪 1. مسارات وفانلز الإمارات (COD UAE)
+## 🌟 خياران للاستخدام في Funnelish (اختر الأنسب لك):
 
-### 📌 الكود المطلوب لصقه في Funnelish (مرة واحدة فقط):
-في **Funnel Settings ⚙️ ➔ Tracking code ➔ Head Tracking Code**:
+### الخيار 1 (الموصى به - التاق الذكي التلقائي الشامل 🧠)
+كود واحد ذكي يقوم تلقائياً باكتشاف الدولة (الإمارات، السعودية، الكويت، قطر، المغرب) بناءً على العملة أو النطاق أو المعرف:
 ```html
-<!-- Rahaty UAE Global Tag -->
-<script src="https://rahaty-tag.vercel.app/rahaty-uae.js"></script>
+<!-- Rahaty Universal Smart Tag -->
+<script src="https://rahaty-tag.vercel.app/rahaty-tag.js"></script>
 ```
-
-### ✏️ لتعديل أرقام أو بكسلات الإمارات:
-اضغط هنا مباشرة: 👉 **[تعديل rahaty-uae.js على GitHub](https://github.com/sdamplay/rahaty-tag/edit/main/rahaty-uae.js)**  
-(عدّل الأرقام في أعلى الملف واضغط على **Commit changes** وسيتحدث فوراً في كافة فانلز الإمارات).
+> أو تحديد الدولة صراحة بالرابط:
+> `https://rahaty-tag.vercel.app/rahaty-tag.js?country=SA` (للسعودية)  
+> `https://rahaty-tag.vercel.app/rahaty-tag.js?country=KW` (للكويت)  
+> `https://rahaty-tag.vercel.app/rahaty-tag.js?country=QA` (لقطر)  
+> `https://rahaty-tag.vercel.app/rahaty-tag.js?country=UAE` (للإمارات)  
+> `https://rahaty-tag.vercel.app/rahaty-tag.js?country=MA` (للمغرب)  
 
 ---
 
-## 🇲🇦 2. مسارات وفانلز المغرب (COD MA)
+### الخيار 2 (أكواد منفصلة ومخصصة لكل دولة 🎯)
+إذا أردت وضع رابط خاص ومستقل لكل دولة دون أي احتمال للتداخل:
 
-### 📌 الكود المطلوب لصقه في Funnelish (مرة واحدة فقط):
-في **Funnel Settings ⚙️ ➔ Tracking code ➔ Head Tracking Code**:
-```html
-<!-- Rahaty Morocco Global Tag -->
-<script src="https://rahaty-tag.vercel.app/rahaty-ma.js"></script>
-```
-
-### ✏️ لتعديل أرقام أو بكسلات المغرب:
-اضغط هنا مباشرة: 👉 **[تعديل rahaty-ma.js على GitHub](https://github.com/sdamplay/rahaty-tag/edit/main/rahaty-ma.js)**  
-(عدّل الأرقام في أعلى الملف واضغط على **Commit changes** وسيتحدث فوراً في كافة فانلز المغرب).
+| الدولة | الرابط المباشر لـ Funnelish | رابط التعديل على GitHub ✏️ |
+| :--- | :--- | :--- |
+| 🇦🇪 **الإمارات (UAE)** | `https://rahaty-tag.vercel.app/rahaty-uae.js` | [تعديل الإمارات](https://github.com/sdamplay/rahaty-tag/edit/main/rahaty-uae.js) |
+| 🇸🇦 **السعودية (KSA)** | `https://rahaty-tag.vercel.app/rahaty-sa.js` | [تعديل السعودية](https://github.com/sdamplay/rahaty-tag/edit/main/rahaty-sa.js) |
+| 🇰🇼 **الكويت (KW)** | `https://rahaty-tag.vercel.app/rahaty-kw.js` | [تعديل الكويت](https://github.com/sdamplay/rahaty-tag/edit/main/rahaty-kw.js) |
+| 🇶🇦 **قطر (QA)** | `https://rahaty-tag.vercel.app/rahaty-qa.js` | [تعديل قطر](https://github.com/sdamplay/rahaty-tag/edit/main/rahaty-qa.js) |
+| 🇲🇦 **المغرب (MA)** | `https://rahaty-tag.vercel.app/rahaty-ma.js` | [تعديل المغرب](https://github.com/sdamplay/rahaty-tag/edit/main/rahaty-ma.js) |
 
 ---
 
-## 🎉 ما يحدث تلقائياً في صفحة الشكر (Thank You Page) في كل دولة:
-1. **أحداث التحويل (Conversions)**: يتم إطلاق Meta (`Lead` + `Purchase`) و TikTok (`CompletePayment` + `SubmitForm`) و Snapchat (`PURCHASE`) فوراً.
-2. **سحب بيانات الطلب**: قراءة أسماء المنتجات وأسعارها ومجموع الفاتورة بعملة الدولة (`درهم`).
-3. **التحويل التلقائي**: تحويل العميل بعد 4 ثوانٍ مع رسالة واتساب جاهزة ومفصلة برقم الواتساب الخاص بتلك الدولة.
+## 🛠️ كيف يعمل الكاشف التلقائي للدول (Country Checker)؟
+1. **فحص العملة في الصفحة**:
+   - `SAR` أو `ر.س` أو `ريال سعودي` ➔ **السعودية 🇸🇦**
+   - `KWD` أو `د.ك` أو `دينار كويتي` ➔ **الكويت 🇰🇼**
+   - `QAR` أو `ر.ق` أو `ريال قطري` ➔ **قطر 🇶🇦**
+   - `MAD` أو `درهم مغربي` ➔ **المغرب 🇲🇦**
+   - `AED` أو `د.إ` أو `درهم إماراتي` ➔ **الإمارات 🇦🇪**
+2. **فحص اسم الملف أو الرابط**:
+   - فحص وجود `.sa` أو `/sa/`، `.kw` أو `/kw/`، `.qa` أو `/qa/`، `.ae` أو `/ae/`، `.ma` أو `/ma/`.
+3. **فحص كود الدولة في السكربت**:
+   - عبر `data-country="SA"` أو `?country=SA`.
+
+---
+
+## 🎉 ما يتم تنفيذه في صفحة الشكر (Thank You Page):
+- إطلاق أحداث التحويل لجميع المنصات الإعلانية فوراً (Meta Lead & Purchase, Snap PURCHASE, TikTok CompletePayment & SubmitForm).
+- قراءة أسماء المنتجات وأسعارها ومجموع الفاتورة بعملة الدولة المحددة.
+- تحويل المشتري بعد 4 ثوانٍ تلقائياً إلى واتساب الدولة المعنية مع رسالة تفصيلية جاهزة.
