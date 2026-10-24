@@ -1,0 +1,16 @@
+name: Instant jsDelivr Cache Purge
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  purge-cdn:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Purge jsDelivr CDN Cache
+        run: |
+          echo "Purging jsDelivr CDN cache for rahaty-tag.js..."
+          curl -s -X POST https://purge.jsdelivr.net/gh/sdamplay/rahaty-tag@main/rahaty-tag.js || true
+          echo "Cache purged successfully!"
