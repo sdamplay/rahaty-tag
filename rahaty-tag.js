@@ -494,16 +494,28 @@
       toastEl.querySelector('.sp-ic').textContent = msg.icon;
       toastEl.querySelector('.sp-title').textContent = msg.title;
       toastEl.querySelector('.sp-text').textContent = msg.text;
+      const addShow = () => {
+        if (!toastEl) return;
+        if (toastEl.classList) {
+          toastEl.classList.add('show');
+        } else {
+          toastEl.className += ' show';
+        }
+      };
       if (typeof window.requestAnimationFrame === 'function') {
-        window.requestAnimationFrame(() => toastEl.classList.add('show'));
+        window.requestAnimationFrame(addShow);
       } else {
-        setTimeout(() => toastEl.classList.add('show'), 16);
+        setTimeout(addShow, 16);
       }
     }
 
     function hideToast() {
       if (!toastEl) return;
-      toastEl.classList.remove('show');
+      if (toastEl.classList) {
+        toastEl.classList.remove('show');
+      } else {
+        toastEl.className = toastEl.className.replace(' show', '');
+      }
     }
 
     async function loop() {
