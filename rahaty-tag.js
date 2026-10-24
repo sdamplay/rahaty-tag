@@ -494,7 +494,11 @@
       toastEl.querySelector('.sp-ic').textContent = msg.icon;
       toastEl.querySelector('.sp-title').textContent = msg.title;
       toastEl.querySelector('.sp-text').textContent = msg.text;
-      requestAnimationFrame(() => toastEl.classList.add('show'));
+      if (typeof window.requestAnimationFrame === 'function') {
+        window.requestAnimationFrame(() => toastEl.classList.add('show'));
+      } else {
+        setTimeout(() => toastEl.classList.add('show'), 16);
+      }
     }
 
     function hideToast() {
