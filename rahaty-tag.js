@@ -299,7 +299,7 @@
     if (window.__isThankYouPage === true) return true;
 
     const currentScript = document.currentScript;
-    if (currentScript && currentScript.getAttribute('data-page') === 'thank-you') {
+    if (currentScript && typeof currentScript.getAttribute === 'function' && currentScript.getAttribute('data-page') === 'thank-you') {
       return true;
     }
 
@@ -309,17 +309,20 @@
       path.includes('thankyou') ||
       path.includes('order-confirmed') ||
       path.includes('confirmation') ||
+      path.includes('order_received') ||
+      path.includes('receipt') ||
       path.includes('merci')
     ) {
       return true;
     }
 
     const search = window.location.search.toLowerCase();
-    if (search.includes('thank_you') || search.includes('thankyou') || search.includes('order_id')) {
-      return true;
-    }
-
-    if (document.querySelector('.os-items') || document.querySelector('.os-total')) {
+    if (
+      search.includes('thank_you') ||
+      search.includes('thankyou') ||
+      search.includes('order_id') ||
+      search.includes('step=thank-you')
+    ) {
       return true;
     }
 
@@ -353,9 +356,7 @@
 
     try {
       window.fbq('init', CONFIG.metaPixelId);
-      if (!isThankYouPage()) {
-        window.fbq('track', 'PageView');
-      }
+      window.fbq('track', 'PageView');
     } catch (e) {
       console.warn('[Rahaty Tag] Meta Pixel Init Warning:', e);
     }
@@ -387,9 +388,7 @@
       window.snaptr('init', CONFIG.snapPixelId, {
         user_email: '__INSERT_USER_EMAIL__'
       });
-      if (!isThankYouPage()) {
-        window.snaptr('track', 'PAGE_VIEW');
-      }
+      window.snaptr('track', 'PAGE_VIEW');
     } catch (e) {
       console.warn('[Rahaty Tag] Snap Pixel Init Warning:', e);
     }
@@ -453,9 +452,7 @@
 
     try {
       window.ttq.load(CONFIG.tiktokPixelId);
-      if (!isThankYouPage()) {
-        window.ttq.page();
-      }
+      window.ttq.page();
     } catch (e) {
       console.warn('[Rahaty Tag] TikTok Pixel Init Warning:', e);
     }
@@ -471,15 +468,24 @@
     const msg = encodeURIComponent(`السلام عليكم، انا بحاجة الى مساعدة: (${pageURL})`);
     const targetHref = `https://wa.me/${CONFIG.whatsappNumber}?text=${msg}`;
 
-    const selectors = ['#w-btn', '.w-btn', '[data-wa-btn]', 'a[href*="wa.me"]'];
+    const selectors = [
+      '#w-btn',
+      '.w-btn',
+      '[data-wa-btn]',
+      'a[href*="wa.me"]',
+      'a[href*="whatsapp.com"]'
+    ];
     selectors.forEach(function (sel) {
       const elements = document.querySelectorAll(sel);
       elements.forEach(function (el) {
-        if (el && el.tagName === 'A') {
+        if (!el) return;
+        if (el.tagName === 'A') {
           el.setAttribute('href', targetHref);
           el.setAttribute('target', '_blank');
           el.setAttribute('rel', 'noopener noreferrer');
-        } else if (el) {
+        }
+        if (!el.__rahatyBound) {
+          el.__rahatyBound = true;
           el.addEventListener('click', function (e) {
             e.preventDefault();
             window.open(targetHref, '_blank');
@@ -494,9 +500,24 @@
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', updateWhatsAppButtons);
     }
-    [500, 1500, 3000].forEach(function (delay) {
+    if (window.addEventListener) {
+      window.addEventListener('load', updateWhatsAppButtons);
+    }
+    [100, 300, 600, 1200, 2500, 5000].forEach(function (delay) {
       setTimeout(updateWhatsAppButtons, delay);
     });
+
+    if (window.MutationObserver) {
+      try {
+        const observer = new MutationObserver(function () {
+          updateWhatsAppButtons();
+        });
+        observer.observe(document.body || document.documentElement, {
+          childList: true,
+          subtree: true
+        });
+      } catch (e) {}
+    }
   }
 
   // ==========================================================================
@@ -807,10 +828,11 @@ ${itemsList}
     initSnapPixel();
     initTikTokPixel();
 
+    bindWhatsAppWatcher();
+
     if (isThankYouPage()) {
       executeThankYouPage();
     } else {
-      bindWhatsAppWatcher();
       initSocialProof();
 
       if (window.MutationObserver) {

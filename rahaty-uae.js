@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * 🇦🇪 RAHATY STORE — COD UAE CENTRAL TRACKING & PIXEL TAG (v1.0)
+ * 🇦🇪 RAHATY STORE — COD UAE CENTRAL TRACKING & PIXEL TAG (v2.1)
  * ============================================================================
  * Dedicated tag for all Rahaty UAE Funnels & Stores.
  * Manage your UAE WhatsApp number, Meta, Snap, and TikTok pixels right here.
@@ -23,7 +23,7 @@
     countryName: "الإمارات",
     currency: "درهم",
     
-    // 💬 UAE WhatsApp Number (Digits only, international format, e.g. 13073551993 or 9715XXXXXXXX)
+    // 💬 UAE WhatsApp Number (Digits only, e.g. 13073551993 or 9715XXXXXXXX)
     whatsappNumber: "13073551993",
 
     // 🔵 UAE Ad Pixels
@@ -34,14 +34,14 @@
     // 🔥 Live Social Proof Notification Popups (UAE Cities & Names)
     socialProof: {
       enabled: true,
-      position: "right",                         // "left" or "right"
+      position: "right",
       bottomPx: 75,
       maxWidth: 320,
-      showMs: 5200,                             // How long popup stays visible (ms)
+      showMs: 5200,
       fadeMs: 450,
-      minDelayMs: 12000,                        // Minimum delay between popups (ms)
-      maxDelayMs: 22000,                        // Maximum delay between popups (ms)
-      initialDelayMs: [5000, 9000],             // Random delay before first popup
+      minDelayMs: 12000,
+      maxDelayMs: 22000,
+      initialDelayMs: [5000, 9000],
       visitorsRange: [12, 79],
       cities: ["دبي", "أبوظبي", "الشارقة", "العين", "عجمان", "رأس الخيمة", "الفجيرة", "أم القيوين"],
       names: ["محمد", "أم راشد", "فاطمة", "سالم", "أم محمد", "ناصر", "مريم", "خالد", "راشد", "عائشة", "حمد", "شيخة"],
@@ -50,21 +50,21 @@
 
     // 🎉 Thank You Page Auto-Redirect & Settings
     thankYou: {
-      autoRedirectWhatsApp: true,               // Redirect to WhatsApp upon reaching thank you page
-      redirectDelaySeconds: 4,                  // Delay in seconds before redirecting
-      showRedirectNotice: true,                 // Show countdown notice to customer
+      autoRedirectWhatsApp: true,
+      redirectDelaySeconds: 4,
+      showRedirectNotice: true,
       noticeText: "جاري تحويلك إلى واتساب لتأكيد طلبك وتثبيته... 💬"
     }
   };
 
   // ==========================================================================
-  // 🔎 2. PAGE TYPE DETECTION (THANK YOU vs REGULAR FUNNEL STEP)
+  // 🔎 2. ACCURATE THANK YOU PAGE DETECTION
   // ==========================================================================
   function isThankYouPage() {
     if (window.__isThankYouPage === true) return true;
 
     const currentScript = document.currentScript;
-    if (currentScript && currentScript.getAttribute('data-page') === 'thank-you') {
+    if (currentScript && typeof currentScript.getAttribute === 'function' && currentScript.getAttribute('data-page') === 'thank-you') {
       return true;
     }
 
@@ -74,18 +74,20 @@
       path.includes('thankyou') ||
       path.includes('order-confirmed') ||
       path.includes('confirmation') ||
-      path.includes('thank')
-      path.includes('congrats')
+      path.includes('order_received') ||
+      path.includes('receipt') ||
+      path.includes('merci')
     ) {
       return true;
     }
 
     const search = window.location.search.toLowerCase();
-    if (search.includes('thank_you') || search.includes('thankyou') || search.includes('order_id')) {
-      return true;
-    }
-
-    if (document.querySelector('.os-items') || document.querySelector('.os-total')) {
+    if (
+      search.includes('thank_you') ||
+      search.includes('thankyou') ||
+      search.includes('order_id') ||
+      search.includes('step=thank-you')
+    ) {
       return true;
     }
 
@@ -119,9 +121,7 @@
 
     try {
       window.fbq('init', CONFIG.metaPixelId);
-      if (!isThankYouPage()) {
-        window.fbq('track', 'PageView');
-      }
+      window.fbq('track', 'PageView');
     } catch (e) {
       console.warn('[Rahaty UAE Tag] Meta Pixel Init Warning:', e);
     }
@@ -153,9 +153,7 @@
       window.snaptr('init', CONFIG.snapPixelId, {
         user_email: '__INSERT_USER_EMAIL__'
       });
-      if (!isThankYouPage()) {
-        window.snaptr('track', 'PAGE_VIEW');
-      }
+      window.snaptr('track', 'PAGE_VIEW');
     } catch (e) {
       console.warn('[Rahaty UAE Tag] Snap Pixel Init Warning:', e);
     }
@@ -219,16 +217,14 @@
 
     try {
       window.ttq.load(CONFIG.tiktokPixelId);
-      if (!isThankYouPage()) {
-        window.ttq.page();
-      }
+      window.ttq.page();
     } catch (e) {
       console.warn('[Rahaty UAE Tag] TikTok Pixel Init Warning:', e);
     }
   }
 
   // ==========================================================================
-  // 💬 6. WHATSAPP BUTTON LINKER (#w-btn & .w-btn)
+  // 💬 6. WHATSAPP BUTTON LINKER (#w-btn, .w-btn, & a[href*="wa.me"])
   // ==========================================================================
   function updateWhatsAppButtons() {
     if (!CONFIG.whatsappNumber) return;
@@ -237,15 +233,25 @@
     const msg = encodeURIComponent(`السلام عليكم، انا بحاجة الى مساعدة: (${pageURL})`);
     const targetHref = `https://wa.me/${CONFIG.whatsappNumber}?text=${msg}`;
 
-    const selectors = ['#w-btn', '.w-btn', '[data-wa-btn]', 'a[href*="wa.me"]'];
+    const selectors = [
+      '#w-btn',
+      '.w-btn',
+      '[data-wa-btn]',
+      'a[href*="wa.me"]',
+      'a[href*="whatsapp.com"]'
+    ];
+
     selectors.forEach(function (sel) {
       const elements = document.querySelectorAll(sel);
       elements.forEach(function (el) {
-        if (el && el.tagName === 'A') {
+        if (!el) return;
+        if (el.tagName === 'A') {
           el.setAttribute('href', targetHref);
           el.setAttribute('target', '_blank');
           el.setAttribute('rel', 'noopener noreferrer');
-        } else if (el) {
+        }
+        if (!el.__rahatyBound) {
+          el.__rahatyBound = true;
           el.addEventListener('click', function (e) {
             e.preventDefault();
             window.open(targetHref, '_blank');
@@ -260,9 +266,24 @@
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', updateWhatsAppButtons);
     }
-    [500, 1500, 3000].forEach(function (delay) {
+    if (window.addEventListener) {
+      window.addEventListener('load', updateWhatsAppButtons);
+    }
+    [100, 300, 600, 1200, 2500, 5000].forEach(function (delay) {
       setTimeout(updateWhatsAppButtons, delay);
     });
+
+    if (window.MutationObserver) {
+      try {
+        const observer = new MutationObserver(function () {
+          updateWhatsAppButtons();
+        });
+        observer.observe(document.body || document.documentElement, {
+          childList: true,
+          subtree: true
+        });
+      } catch (e) {}
+    }
   }
 
   // ==========================================================================
@@ -456,7 +477,6 @@
 
     console.log('[Rahaty UAE Tag] Processing Thank You Page...');
 
-    // 1. Immediately fire conversion events on all active ad networks
     try {
       if (window.fbq) {
         window.fbq('track', 'Lead');
@@ -473,13 +493,11 @@
       console.warn('[Rahaty UAE Tag] Conversion Pixel Trigger Warning:', e);
     }
 
-    // 2. Check if WhatsApp auto-redirect is enabled
     if (!CONFIG.thankYou || !CONFIG.thankYou.autoRedirectWhatsApp) return;
 
     const delaySeconds = CONFIG.thankYou.redirectDelaySeconds || 4;
     const delayMs = delaySeconds * 1000;
 
-    // Optional: Render a reassuring countdown banner/toast
     if (CONFIG.thankYou.showRedirectNotice) {
       const bannerEl = document.createElement('div');
       bannerEl.id = 'rahaty-uae-redirect-notice';
@@ -510,7 +528,6 @@
       document.body.appendChild(bannerEl);
     }
 
-    // 3. Extract UAE Order Details & Redirect to WhatsApp
     setTimeout(function () {
       const orderSummaryElement = document.querySelector('.os-items');
       const totalPriceElement = document.querySelector('.os-total');
@@ -573,14 +590,18 @@ ${itemsList}
   function bootstrap() {
     console.log('[Rahaty Tag Hub] Loaded successfully for UAE 🇦🇪');
 
+    // 1. Always init pixels and track PageView
     initMetaPixel();
     initSnapPixel();
     initTikTokPixel();
 
+    // 2. Always watch & update WhatsApp buttons
+    bindWhatsAppWatcher();
+
+    // 3. Page routing
     if (isThankYouPage()) {
       executeThankYouPage();
     } else {
-      bindWhatsAppWatcher();
       initSocialProof();
 
       if (window.MutationObserver) {
@@ -599,7 +620,7 @@ ${itemsList}
   }
 
   window.RahatyUAETag = {
-    version: '1.0.0',
+    version: '2.1.0',
     country: 'UAE',
     config: CONFIG,
     trackThankYou: executeThankYouPage,
