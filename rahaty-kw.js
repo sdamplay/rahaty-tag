@@ -64,24 +64,51 @@
     const currentScript = document.currentScript;
     if (currentScript && typeof currentScript.getAttribute === 'function' && currentScript.getAttribute('data-page') === 'thank-you') return true;
 
+    // 1. Funnelish Native Step Object
+    if (window.STEP) {
+      if (window.STEP.type === 3) return true;
+      if (window.STEP.name && /thank|merci|confirm|success/i.test(window.STEP.name)) return true;
+      if (window.STEP.path && /thank|merci|confirm|success/i.test(window.STEP.path)) return true;
+    }
+
+    // 2. URL Pathname detection (covers /thanks, /thanks-xxx, /thank-you, /thankyou, /merci, /confirmation, /confirmed, etc.)
     const path = window.location.pathname.toLowerCase();
     if (
-      path.includes('thank-you') ||
-      path.includes('thankyou') ||
+      path.includes('thank') ||
       path.includes('order-confirmed') ||
       path.includes('confirmation') ||
+      path.includes('confirmed') ||
       path.includes('order_received') ||
       path.includes('receipt') ||
-      path.includes('merci')
+      path.includes('merci') ||
+      path.includes('success')
     ) return true;
 
+    // 3. URL Query parameter detection
     const search = window.location.search.toLowerCase();
     if (
-      search.includes('thank_you') ||
-      search.includes('thankyou') ||
+      search.includes('thank') ||
       search.includes('order_id') ||
-      search.includes('step=thank-you')
+      search.includes('step=thank') ||
+      search.includes('confirmation') ||
+      search.includes('confirmed')
     ) return true;
+
+    // 4. Standalone Order Summary (outside popup modal)
+    try {
+      const standaloneSummary = document.querySelector('.order-summary[is-popup="false"]');
+      if (standaloneSummary && !standaloneSummary.closest('#popup-uae-checkout-adv, .modal, .popup')) {
+        return true;
+      }
+    } catch (e) {}
+
+    // 5. Funnelish Order Confirmation Headline detection
+    try {
+      const bodyText = (document.body && document.body.innerText) ? document.body.innerText : '';
+      if (bodyText.includes('تم استلام طلبك') || bodyText.includes('طلبك بنجاح')) {
+        return true;
+      }
+    } catch (e) {}
 
     return false;
   }

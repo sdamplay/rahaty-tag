@@ -303,28 +303,55 @@
       return true;
     }
 
+    // 1. Funnelish Native Step Object
+    if (window.STEP) {
+      if (window.STEP.type === 3) return true;
+      if (window.STEP.name && /thank|merci|confirm|success/i.test(window.STEP.name)) return true;
+      if (window.STEP.path && /thank|merci|confirm|success/i.test(window.STEP.path)) return true;
+    }
+
+    // 2. URL Pathname detection (covers /thanks, /thanks-xxx, /thank-you, /thankyou, /merci, /confirmation, /confirmed, etc.)
     const path = window.location.pathname.toLowerCase();
     if (
-      path.includes('thank-you') ||
-      path.includes('thankyou') ||
+      path.includes('thank') ||
       path.includes('order-confirmed') ||
       path.includes('confirmation') ||
+      path.includes('confirmed') ||
       path.includes('order_received') ||
       path.includes('receipt') ||
-      path.includes('merci')
+      path.includes('merci') ||
+      path.includes('success')
     ) {
       return true;
     }
 
+    // 3. URL Query parameter detection
     const search = window.location.search.toLowerCase();
     if (
-      search.includes('thank_you') ||
-      search.includes('thankyou') ||
+      search.includes('thank') ||
       search.includes('order_id') ||
-      search.includes('step=thank-you')
+      search.includes('step=thank') ||
+      search.includes('confirmation') ||
+      search.includes('confirmed')
     ) {
       return true;
     }
+
+    // 4. Standalone Order Summary (outside popup modal)
+    try {
+      const standaloneSummary = document.querySelector('.order-summary[is-popup="false"]');
+      if (standaloneSummary && !standaloneSummary.closest('#popup-uae-checkout-adv, .modal, .popup')) {
+        return true;
+      }
+    } catch (e) {}
+
+    // 5. Funnelish Order Confirmation Headline detection
+    try {
+      const bodyText = (document.body && document.body.innerText) ? document.body.innerText : '';
+      if (bodyText.includes('تم استلام طلبك') || bodyText.includes('طلبك بنجاح')) {
+        return true;
+      }
+    } catch (e) {}
 
     return false;
   }
@@ -711,58 +738,47 @@
 
     console.log(`[Rahaty Tag] Processing Thank You Page for ${activeCountryCode}...`);
 
-    try {
-      if (window.fbq) {
-        window.fbq('track', 'Lead');
-        window.fbq('track', 'Purchase');
+    function fireConversionPixels() {
+      let orderVal = 0;
+      const currency = (window.FUNNEL && window.FUNNEL.currency_code) || CONFIG.currencyCode || 'AED';
+      try {
+        const totalEl = document.querySelector('.os-total .os-price, .os-total');
+        if (totalEl) {
+          const clean = totalEl.textContent.replace(/[^0-9.]/g, '');
+          const parsed = parseFloat(clean);
+          if (!isNaN(parsed) && parsed > 0) orderVal = parsed;
+        }
+      } catch (e) {}
+
+      const purchaseParams = orderVal > 0 ? { value: orderVal, currency: currency } : { currency: currency };
+
+      try {
+        if (window.fbq) {
+          window.fbq('track', 'Lead', purchaseParams);
+          window.fbq('track', 'Purchase', purchaseParams);
+        }
+        if (window.ttq) {
+          window.ttq.track('CompletePayment', purchaseParams);
+          window.ttq.track('PlaceAnOrder', purchaseParams);
+          window.ttq.track('SubmitForm');
+        }
+        if (window.snaptr) {
+          window.snaptr('track', 'PURCHASE', orderVal > 0 ? { price: orderVal, currency: currency } : {});
+        }
+      } catch (e) {
+        console.warn('[Rahaty Tag] Conversion Pixel Trigger Warning:', e);
       }
-      if (window.ttq) {
-        window.ttq.track('CompletePayment');
-        window.ttq.track('SubmitForm');
-      }
-      if (window.snaptr) {
-        window.snaptr('track', 'PURCHASE');
-      }
-    } catch (e) {
-      console.warn('[Rahaty Tag] Conversion Pixel Trigger Warning:', e);
     }
 
-    if (!CONFIG.thankYou || !CONFIG.thankYou.autoRedirectWhatsApp) return;
+    // Fire immediately and re-fire with exact parsed value once AJAX completes
+    fireConversionPixels();
+    setTimeout(fireConversionPixels, 1500);
 
-    const delaySeconds = CONFIG.thankYou.redirectDelaySeconds || 4;
-    const delayMs = delaySeconds * 1000;
+    let redirected = false;
+    function doRedirect() {
+      if (redirected) return;
+      redirected = true;
 
-    if (CONFIG.thankYou.showRedirectNotice) {
-      const bannerEl = document.createElement('div');
-      bannerEl.id = 'rahaty-redirect-notice';
-      bannerEl.style.cssText = `
-        position: fixed;
-        bottom: 24px;
-        left: 50%;
-        transform: translateX(-50%);
-        background: #111827;
-        color: #ffffff;
-        padding: 12px 22px;
-        border-radius: 50px;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-        font-size: 14px;
-        font-weight: 600;
-        box-shadow: 0 10px 25px rgba(0,0,0,0.25);
-        z-index: 1000000;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        direction: rtl;
-        border: 1px solid rgba(255,255,255,0.15);
-      `;
-      bannerEl.innerHTML = `
-        <span style="font-size: 18px;">💬</span>
-        <span>${CONFIG.thankYou.noticeText || 'جاري تحويلك إلى واتساب لتأكيد طلبك وتثبيته...'}</span>
-      `;
-      document.body.appendChild(bannerEl);
-    }
-
-    setTimeout(function () {
       const orderSummaryElement = document.querySelector('.os-items');
       const totalPriceElement = document.querySelector('.os-total');
 
@@ -814,8 +830,60 @@ ${itemsList}
 
       const encodedMessage = encodeURIComponent(message);
       const whatsappUrl = `https://api.whatsapp.com/send?phone=${CONFIG.whatsappNumber}&text=${encodedMessage}`;
-      window.location.href = whatsappUrl;
-    }, delayMs);
+      try {
+        window.location.href = whatsappUrl;
+      } catch (e) {
+        window.location.assign(whatsappUrl);
+      }
+    }
+
+    function showNotice() {
+      if (!CONFIG.thankYou || !CONFIG.thankYou.showRedirectNotice) return;
+      if (document.getElementById('rahaty-redirect-notice')) return;
+
+      const bannerEl = document.createElement('div');
+      bannerEl.id = 'rahaty-redirect-notice';
+      bannerEl.style.cssText = `
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #111827;
+        color: #ffffff;
+        padding: 13px 24px;
+        border-radius: 50px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+        font-size: 15px;
+        font-weight: 600;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        z-index: 1000000;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        direction: rtl;
+        border: 1px solid rgba(255,255,255,0.18);
+        cursor: pointer;
+      `;
+      bannerEl.innerHTML = `
+        <span style="font-size: 19px;">💬</span>
+        <span>${CONFIG.thankYou.noticeText || 'جاري تحويلك إلى واتساب لتأكيد طلبك وتثبيته...'}</span>
+      `;
+      bannerEl.onclick = doRedirect;
+
+      const parent = document.body || document.documentElement;
+      if (parent) parent.appendChild(bannerEl);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', showNotice);
+    } else {
+      showNotice();
+    }
+
+    if (CONFIG.thankYou && CONFIG.thankYou.autoRedirectWhatsApp) {
+      const delaySeconds = CONFIG.thankYou.redirectDelaySeconds || 4;
+      setTimeout(doRedirect, delaySeconds * 1000);
+    }
   }
 
   // ==========================================================================
