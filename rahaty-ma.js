@@ -22,44 +22,22 @@
     country: "MA",
     countryName: "المغرب",
     currency: "درهم",
+    currencyCode: "MAD",
     
-    // 💬 Morocco WhatsApp Number (Digits only, e.g. 2126XXXXXXXX or 2127XXXXXXXX)
-    whatsappNumber: "212600000000",
+    // 💬 Morocco WhatsApp Number
+    whatsappNumber: "212727795482",
 
-    // 🔵 Morocco Ad Pixels
-    metaPixelId: "",                             // Meta (Facebook) Pixel ID for Morocco
-    snapPixelId: "",                             // Snap Pixel ID for Morocco
-    tiktokPixelId: "",                           // TikTok Pixel ID for Morocco
-
-    // 🔥 Live Social Proof Notification Popups (Moroccan Cities & Names)
-    socialProof: {
-      enabled: true,
-      position: "right",                         // "left" or "right"
-      bottomPx: 75,
-      maxWidth: 320,
-      showMs: 5200,                             // How long popup stays visible (ms)
-      fadeMs: 450,
-      minDelayMs: 12000,                        // Minimum delay between popups (ms)
-      maxDelayMs: 22000,                        // Maximum delay between popups (ms)
-      initialDelayMs: [5000, 9000],             // Random delay before first popup
-      visitorsRange: [12, 79],
-      cities: [
-        "الدار البيضاء", "الرباط", "مراكش", "طنجة", "فاس",
-        "أكادير", "القنيطرة", "مكناس", "وجدة", "تطوان", "الناظور", "المحمدية"
-      ],
-      names: [
-        "محمد", "ياسين", "فاطمة الزهراء", "عمر", "حمزة", "إيمان",
-        "سناء", "يوسف", "سلمى", "أمين", "خديجة", "أيوب", "مروى"
-      ],
-      initials: ["أ.", "م.", "س.", "ف.", "ن.", "ر.", "ع."]
-    },
+    // 🔵 Morocco Ad Pixels (Same as UAE)
+    metaPixelId: "1541768904393736",             // Meta (Facebook) Pixel ID
+    snapPixelId: "6acab76a-fc98-41da-a75a-e96410169595", // Snap Pixel ID
+    tiktokPixelId: "CMLVVQRC77UDUQCEL31G",       // TikTok Pixel ID
 
     // 🎉 Thank You Page Auto-Redirect & Settings
     thankYou: {
       autoRedirectWhatsApp: true,               // Redirect to WhatsApp upon reaching thank you page
       redirectDelaySeconds: 4,                  // Delay in seconds before redirecting
       showRedirectNotice: true,                 // Show countdown notice to customer
-      noticeText: "جاري تحويلك إلى واتساب لتأكيد وتثبيت طلبك... 💬"
+      noticeText: "جاري تحويلك إلى واتساب لتأكيد طلبك وتثبيته... 💬"
     }
   };
 
@@ -320,189 +298,7 @@
   }
 
   // ==========================================================================
-  // 🔥 7. MOROCCO SOCIAL PROOF TOAST ENGINE
-  // ==========================================================================
-  function initSocialProof() {
-    const sp = CONFIG.socialProof;
-    if (!sp || !sp.enabled) return;
-    if (isThankYouPage()) return;
-    if (window.__RAHATY_MA_SOCIAL_PROOF__) return;
-    window.__RAHATY_MA_SOCIAL_PROOF__ = true;
-
-    const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
-    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-    const delay = (ms) => new Promise((r) => setTimeout(r, ms));
-
-    function makeName() {
-      if (Math.random() < 0.6) return pick(sp.names);
-      return `${pick(sp.names)} ${pick(sp.initials)}`;
-    }
-
-    function makeVisitors() {
-      return rand(sp.visitorsRange[0], sp.visitorsRange[1]);
-    }
-
-    function messageFactory() {
-      const typeRoll = Math.random();
-      if (typeRoll < 0.35) {
-        return {
-          icon: '👀',
-          title: `${makeVisitors()} زائر حالياً`,
-          text: 'يشاهدون هذا العرض الآن'
-        };
-      }
-      if (typeRoll < 0.75) {
-        return {
-          icon: '✅',
-          title: `${makeName()} من ${pick(sp.cities)}`,
-          text: 'أكد طلبه للتو'
-        };
-      }
-      return {
-        icon: '🚚',
-        title: `تم شحن طلبية إلى ${pick(sp.cities)}`,
-        text: `قبل ${rand(6, 28)} دقيقة`
-      };
-    }
-
-    const style = document.createElement('style');
-    style.id = 'rahaty-ma-sp-style';
-    style.innerHTML = `
-      .sp-toast {
-        position: fixed;
-        ${sp.position || 'right'}: 16px;
-        bottom: ${sp.bottomPx || 75}px;
-        z-index: 999999;
-        width: min(${sp.maxWidth || 320}px, calc(100vw - 32px));
-        background: #ffffff;
-        border: 1px solid rgba(0,0,0,0.08);
-        border-radius: 14px;
-        box-shadow: 0 10px 30px rgba(0,0,0,0.14);
-        padding: 12px 12px;
-        display: flex;
-        gap: 10px;
-        align-items: flex-start;
-        opacity: 0;
-        transform: translateY(10px);
-        transition: opacity ${sp.fadeMs || 450}ms ease, transform ${sp.fadeMs || 450}ms ease;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-        direction: rtl;
-        pointer-events: auto;
-      }
-      .sp-toast.show {
-        opacity: 1;
-        transform: translateY(0);
-      }
-      .sp-ic {
-        width: 34px; height: 34px;
-        display: grid; place-items: center;
-        border-radius: 10px;
-        background: rgba(0,0,0,0.04);
-        flex: 0 0 auto;
-        font-size: 18px;
-        margin-top: 1px;
-      }
-      .sp-content { flex: 1 1 auto; min-width: 0; }
-      .sp-title {
-        font-size: 14px;
-        font-weight: 700;
-        color: #111;
-        line-height: 1.2;
-        margin: 0 0 4px 0;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-      .sp-text {
-        font-size: 13px;
-        color: #444;
-        margin: 0;
-        line-height: 1.3;
-      }
-      .sp-close {
-        border: none;
-        background: transparent;
-        cursor: pointer;
-        font-size: 16px;
-        color: #888;
-        padding: 0 4px;
-        margin-right: 6px;
-        flex: 0 0 auto;
-      }
-      .sp-close:hover { color: #111; }
-    `;
-    if (!document.getElementById('rahaty-ma-sp-style')) {
-      document.head.appendChild(style);
-    }
-
-    let toastEl = null;
-    function buildToast() {
-      const el = document.createElement('div');
-      el.className = 'sp-toast';
-      el.innerHTML = `
-        <div class="sp-ic" aria-hidden="true">🔥</div>
-        <div class="sp-content">
-          <p class="sp-title">...</p>
-          <p class="sp-text">...</p>
-        </div>
-        <button class="sp-close" type="button" aria-label="إغلاق">×</button>
-      `;
-      el.querySelector('.sp-close').addEventListener('click', () => hideToast());
-      document.body.appendChild(el);
-      return el;
-    }
-
-    function showToast(msg) {
-      if (!toastEl) toastEl = buildToast();
-      toastEl.querySelector('.sp-ic').textContent = msg.icon;
-      toastEl.querySelector('.sp-title').textContent = msg.title;
-      toastEl.querySelector('.sp-text').textContent = msg.text;
-      const addShow = () => {
-        if (!toastEl) return;
-        if (toastEl.classList) {
-          toastEl.classList.add('show');
-        } else {
-          toastEl.className += ' show';
-        }
-      };
-      if (typeof window.requestAnimationFrame === 'function') {
-        window.requestAnimationFrame(addShow);
-      } else {
-        setTimeout(addShow, 16);
-      }
-    }
-
-    function hideToast() {
-      if (!toastEl) return;
-      if (toastEl.classList) {
-        toastEl.classList.remove('show');
-      } else {
-        toastEl.className = toastEl.className.replace(' show', '');
-      }
-    }
-
-    async function loop() {
-      const initialDelay = rand(sp.initialDelayMs[0], sp.initialDelayMs[1]);
-      await delay(initialDelay);
-
-      while (true) {
-        const msg = messageFactory();
-        showToast(msg);
-        await delay(sp.showMs);
-        hideToast();
-        await delay(rand(sp.minDelayMs, sp.maxDelayMs));
-      }
-    }
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', loop);
-    } else {
-      loop();
-    }
-  }
-
-  // ==========================================================================
-  // 🎉 8. MOROCCO THANK YOU PAGE TRACKER & WHATSAPP REDIRECT ENGINE
+  // 🎉 7. MOROCCO THANK YOU PAGE TRACKER & WHATSAPP REDIRECT ENGINE
   // ==========================================================================
   function executeThankYouPage() {
     if (window.__RAHATY_MA_THANKYOU_FIRED__) return;
@@ -510,62 +306,47 @@
 
     console.log('[Rahaty MA Tag] Processing Thank You Page...');
 
-    // 1. Immediately fire conversion events on all active ad networks
-    try {
-      if (window.fbq) {
-        window.fbq('track', 'Lead');
-        window.fbq('track', 'Purchase');
+    function fireConversionPixels() {
+      let orderVal = 0;
+      const currency = (window.FUNNEL && window.FUNNEL.currency_code) || CONFIG.currencyCode || 'MAD';
+      try {
+        const totalEl = document.querySelector('.os-total .os-price, .os-total');
+        if (totalEl) {
+          const clean = totalEl.textContent.replace(/[^0-9.]/g, '');
+          const parsed = parseFloat(clean);
+          if (!isNaN(parsed) && parsed > 0) orderVal = parsed;
+        }
+      } catch (e) {}
+
+      const purchaseParams = orderVal > 0 ? { value: orderVal, currency: currency } : { currency: currency };
+
+      try {
+        if (window.fbq) {
+          window.fbq('track', 'Lead', purchaseParams);
+          window.fbq('track', 'Purchase', purchaseParams);
+        }
+        if (window.ttq) {
+          window.ttq.track('CompletePayment', purchaseParams);
+          window.ttq.track('PlaceAnOrder', purchaseParams);
+          window.ttq.track('SubmitForm');
+        }
+        if (window.snaptr) {
+          window.snaptr('track', 'PURCHASE', orderVal > 0 ? { price: orderVal, currency: currency } : {});
+        }
+      } catch (e) {
+        console.warn('[Rahaty MA Tag] Conversion Pixel Trigger Warning:', e);
       }
-      if (window.ttq) {
-        window.ttq.track('CompletePayment');
-        window.ttq.track('SubmitForm');
-      }
-      if (window.snaptr) {
-        window.snaptr('track', 'PURCHASE');
-      }
-    } catch (e) {
-      console.warn('[Rahaty MA Tag] Conversion Pixel Trigger Warning:', e);
     }
 
-    // 2. Check if WhatsApp auto-redirect is enabled
-    if (!CONFIG.thankYou || !CONFIG.thankYou.autoRedirectWhatsApp) return;
+    // Fire immediately and re-fire with exact parsed value once AJAX completes
+    fireConversionPixels();
+    setTimeout(fireConversionPixels, 1500);
 
-    const delaySeconds = CONFIG.thankYou.redirectDelaySeconds || 4;
-    const delayMs = delaySeconds * 1000;
+    let redirected = false;
+    function doRedirect() {
+      if (redirected) return;
+      redirected = true;
 
-    // Optional: Render a reassuring countdown banner/toast
-    if (CONFIG.thankYou.showRedirectNotice) {
-      const bannerEl = document.createElement('div');
-      bannerEl.id = 'rahaty-ma-redirect-notice';
-      bannerEl.style.cssText = `
-        position: fixed;
-        bottom: 24px;
-        left: 50%;
-        transform: translateX(-50%);
-        background: #111827;
-        color: #ffffff;
-        padding: 12px 22px;
-        border-radius: 50px;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-        font-size: 14px;
-        font-weight: 600;
-        box-shadow: 0 10px 25px rgba(0,0,0,0.25);
-        z-index: 1000000;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        direction: rtl;
-        border: 1px solid rgba(255,255,255,0.15);
-      `;
-      bannerEl.innerHTML = `
-        <span style="font-size: 18px;">💬</span>
-        <span>${CONFIG.thankYou.noticeText || 'جاري تحويلك إلى واتساب لتأكيد طلبك وتثبيته...'}</span>
-      `;
-      document.body.appendChild(bannerEl);
-    }
-
-    // 3. Extract Morocco Order Details & Redirect to WhatsApp
-    setTimeout(function () {
       const orderSummaryElement = document.querySelector('.os-items');
       const totalPriceElement = document.querySelector('.os-total');
 
@@ -617,12 +398,64 @@ ${itemsList}
 
       const encodedMessage = encodeURIComponent(message);
       const whatsappUrl = `https://api.whatsapp.com/send?phone=${CONFIG.whatsappNumber}&text=${encodedMessage}`;
-      window.location.href = whatsappUrl;
-    }, delayMs);
+      try {
+        window.location.href = whatsappUrl;
+      } catch (e) {
+        window.location.assign(whatsappUrl);
+      }
+    }
+
+    function showNotice() {
+      if (!CONFIG.thankYou || !CONFIG.thankYou.showRedirectNotice) return;
+      if (document.getElementById('rahaty-ma-redirect-notice')) return;
+
+      const bannerEl = document.createElement('div');
+      bannerEl.id = 'rahaty-ma-redirect-notice';
+      bannerEl.style.cssText = `
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #111827;
+        color: #ffffff;
+        padding: 13px 24px;
+        border-radius: 50px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+        font-size: 15px;
+        font-weight: 600;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        z-index: 1000000;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        direction: rtl;
+        border: 1px solid rgba(255,255,255,0.18);
+        cursor: pointer;
+      `;
+      bannerEl.innerHTML = `
+        <span style="font-size: 19px;">💬</span>
+        <span>${CONFIG.thankYou.noticeText || 'جاري تحويلك إلى واتساب لتأكيد طلبك وتثبيته...'}</span>
+      `;
+      bannerEl.onclick = doRedirect;
+
+      const parent = document.body || document.documentElement;
+      if (parent) parent.appendChild(bannerEl);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', showNotice);
+    } else {
+      showNotice();
+    }
+
+    if (CONFIG.thankYou && CONFIG.thankYou.autoRedirectWhatsApp) {
+      const delaySeconds = CONFIG.thankYou.redirectDelaySeconds || 4;
+      setTimeout(doRedirect, delaySeconds * 1000);
+    }
   }
 
   // ==========================================================================
-  // ⚡ 9. BOOTSTRAP & LIFECYCLE DISPATCHER
+  // ⚡ 8. BOOTSTRAP & LIFECYCLE DISPATCHER
   // ==========================================================================
   function bootstrap() {
     console.log('[Rahaty Tag Hub] Loaded successfully for Morocco (MA) 🇲🇦');
@@ -636,8 +469,6 @@ ${itemsList}
     if (isThankYouPage()) {
       executeThankYouPage();
     } else {
-      initSocialProof();
-
       if (window.MutationObserver) {
         const observer = new MutationObserver(function () {
           if (!window.__RAHATY_MA_THANKYOU_FIRED__ && isThankYouPage()) {

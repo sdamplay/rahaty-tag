@@ -164,14 +164,15 @@
     MA: {
       countryName: "المغرب",
       currency: "درهم",
+      currencyCode: "MAD",
       phoneCode: "212",
-      whatsappNumber: "212600000000",             // 💬 Morocco WhatsApp Number (Update when launching MA)
-      metaPixelId: "",                             // 🔵 MA Meta Pixel ID
-      snapPixelId: "",                             // 🟡 MA Snap Pixel ID
-      tiktokPixelId: "",                           // ⚫ MA TikTok Pixel ID
+      whatsappNumber: "212727795482",             // 💬 Morocco WhatsApp Number
+      metaPixelId: "1541768904393736",             // 🔵 MA Meta Pixel ID (Same as UAE)
+      snapPixelId: "6acab76a-fc98-41da-a75a-e96410169595", // 🟡 MA Snap Pixel ID (Same as UAE)
+      tiktokPixelId: "CMLVVQRC77UDUQCEL31G",       // ⚫ MA TikTok Pixel ID (Same as UAE)
       
       socialProof: {
-        enabled: true,
+        enabled: false,
         position: "right",
         bottomPx: 75,
         maxWidth: 320,
