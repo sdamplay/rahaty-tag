@@ -306,46 +306,134 @@
 
     console.log('[Rahaty MA Tag] Processing Thank You Page...');
 
-    function fireConversionPixels() {
-      let orderVal = 0;
-      const currency = (window.FUNNEL && window.FUNNEL.currency_code) || CONFIG.currencyCode || 'MAD';
+    let conversionFired = false;
+    let observer = null;
+    let fallbackTimer = null;
+
+    function parseOrderTotal() {
+      try {
+        if (window.funnelish && window.funnelish.orderSummary && window.funnelish.orderSummary.total) {
+          const parsed = parseFloat(window.funnelish.orderSummary.total);
+          if (!isNaN(parsed) && parsed > 0) return parsed;
+        }
+      } catch (e) {}
+
       try {
         const totalEl = document.querySelector('.os-total .os-price, .os-total');
         if (totalEl) {
           const clean = totalEl.textContent.replace(/[^0-9.]/g, '');
           const parsed = parseFloat(clean);
-          if (!isNaN(parsed) && parsed > 0) orderVal = parsed;
+          if (!isNaN(parsed) && parsed > 0) return parsed;
         }
       } catch (e) {}
 
+      return 0;
+    }
+
+    function fireConversionPixelsOnce() {
+      if (conversionFired) return;
+      conversionFired = true;
+
+      if (fallbackTimer) {
+        clearTimeout(fallbackTimer);
+        fallbackTimer = null;
+      }
+      if (observer) {
+        try { observer.disconnect(); } catch (e) {}
+        observer = null;
+      }
+
+      const orderVal = parseOrderTotal();
+      const currency = (window.FUNNEL && window.FUNNEL.currency_code) || CONFIG.currencyCode || 'MAD';
       const purchaseParams = orderVal > 0 ? { value: orderVal, currency: currency } : { currency: currency };
+
+      let orderId = '';
+      try {
+        if (window.funnelish && window.funnelish.orderSummary && window.funnelish.orderSummary.id) {
+          orderId = String(window.funnelish.orderSummary.id);
+        } else if (window.funnelish && typeof window.funnelish.getCID === 'function') {
+          orderId = String(window.funnelish.getCID());
+        }
+      } catch (e) {}
+
+      console.log('[Rahaty MA Tag] Firing conversion pixels ONCE:', { orderVal, currency, orderId });
 
       try {
         if (window.fbq) {
-          window.fbq('track', 'Lead', purchaseParams);
-          window.fbq('track', 'Purchase', purchaseParams);
-        }
-        if (window.ttq) {
-          window.ttq.track('CompletePayment', purchaseParams);
-          window.ttq.track('PlaceAnOrder', purchaseParams);
-          window.ttq.track('SubmitForm');
-        }
-        if (window.snaptr) {
-          window.snaptr('track', 'PURCHASE', orderVal > 0 ? { price: orderVal, currency: currency } : {});
+          const fbOptions = orderId ? { eventID: 'order_' + orderId } : undefined;
+          window.fbq('track', 'Lead', purchaseParams, fbOptions);
+          window.fbq('track', 'Purchase', purchaseParams, fbOptions);
         }
       } catch (e) {
-        console.warn('[Rahaty MA Tag] Conversion Pixel Trigger Warning:', e);
+        console.warn('[Rahaty MA Tag] Meta Pixel Warning:', e);
+      }
+
+      try {
+        if (window.ttq) {
+          const ttParams = Object.assign({}, purchaseParams);
+          if (orderId) ttParams.event_id = 'order_' + orderId;
+          window.ttq.track('CompletePayment', ttParams);
+          window.ttq.track('PlaceAnOrder', ttParams);
+          window.ttq.track('SubmitForm', ttParams);
+        }
+      } catch (e) {
+        console.warn('[Rahaty MA Tag] TikTok Pixel Warning:', e);
+      }
+
+      try {
+        if (window.snaptr) {
+          const snapParams = { currency: currency };
+          if (orderVal > 0) snapParams.price = orderVal;
+          if (orderId) snapParams.transaction_id = 'order_' + orderId;
+          window.snaptr('track', 'PURCHASE', snapParams);
+        }
+      } catch (e) {
+        console.warn('[Rahaty MA Tag] Snap Pixel Warning:', e);
       }
     }
 
-    // Fire immediately and re-fire with exact parsed value once AJAX completes
-    fireConversionPixels();
-    setTimeout(fireConversionPixels, 1500);
+    // Trigger strategy:
+    // If order total is already parsed (>0), fire immediately.
+    // Otherwise, wait for Funnelish summary_loaded or DOM mutation (up to 1200ms fallback).
+    if (parseOrderTotal() > 0) {
+      fireConversionPixelsOnce();
+    } else {
+      try {
+        if (window.funnelish && typeof window.funnelish.on === 'function') {
+          window.funnelish.on('summary_loaded', function () {
+            fireConversionPixelsOnce();
+          });
+        }
+      } catch (e) {}
+
+      try {
+        const targetNode = document.querySelector('.order-summary') || document.body;
+        if (targetNode && window.MutationObserver) {
+          observer = new MutationObserver(function () {
+            if (parseOrderTotal() > 0) {
+              fireConversionPixelsOnce();
+            }
+          });
+          observer.observe(targetNode, {
+            childList: true,
+            subtree: true,
+            characterData: true
+          });
+        }
+      } catch (e) {}
+
+      fallbackTimer = setTimeout(function () {
+        fireConversionPixelsOnce();
+      }, 1200);
+    }
 
     let redirected = false;
     function doRedirect() {
       if (redirected) return;
       redirected = true;
+
+      // Ensure pixel conversion fired before WhatsApp redirect
+      fireConversionPixelsOnce();
 
       const orderSummaryElement = document.querySelector('.os-items');
       const totalPriceElement = document.querySelector('.os-total');
@@ -452,6 +540,10 @@ ${itemsList}
       const delaySeconds = CONFIG.thankYou.redirectDelaySeconds || 4;
       setTimeout(doRedirect, delaySeconds * 1000);
     }
+
+    try {
+      window.addEventListener('beforeunload', fireConversionPixelsOnce);
+    } catch (e) {}
   }
 
   // ==========================================================================
