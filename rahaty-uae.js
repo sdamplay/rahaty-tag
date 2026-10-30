@@ -62,58 +62,66 @@
   // ==========================================================================
   function isThankYouPage() {
     if (window.__isThankYouPage === true) return true;
+    if (window.__isThankYouPage === false) return false;
 
     const currentScript = document.currentScript;
-    if (currentScript && typeof currentScript.getAttribute === 'function' && currentScript.getAttribute('data-page') === 'thank-you') {
-      return true;
+    if (currentScript && typeof currentScript.getAttribute === "function") {
+      const pageAttr = currentScript.getAttribute("data-page");
+      if (pageAttr === "thank-you" || pageAttr === "thankyou") return true;
+      if (pageAttr === "product" || pageAttr === "landing") return false;
     }
 
     // 1. Funnelish Native Step Object
+    // In Funnelish: type 3 = Thank You Page; type 1 = Product/Order Page; type 5 = Landing; type 0 = Opt-in
     if (window.STEP) {
       if (window.STEP.type === 3) return true;
-      if (window.STEP.name && /thank|merci|confirm|success/i.test(window.STEP.name)) return true;
-      if (window.STEP.path && /thank|merci|confirm|success/i.test(window.STEP.path)) return true;
+      if (window.STEP.type === 1 || window.STEP.type === 5 || window.STEP.type === 0) return false;
+      if (window.STEP.path && /^(thank|thanks|merci|confirmation|confirmed|receipt)/i.test(window.STEP.path)) return true;
     }
 
-    // 2. URL Pathname detection (covers /thanks, /thanks-xxx, /thank-you, /thankyou, /merci, /confirmation, /confirmed, etc.)
+    // 2. Hard Negative Check: Active checkout / payment form inputs indicate an order or product page
+    if (document.querySelector(".payment-form, form.checkout, input[name=\"phone\"], input[name=\"phone_number\"]")) {
+      return false;
+    }
+
+    // 3. URL Pathname detection
     const path = window.location.pathname.toLowerCase();
     if (
-      path.includes('thank') ||
-      path.includes('order-confirmed') ||
-      path.includes('confirmation') ||
-      path.includes('confirmed') ||
-      path.includes('order_received') ||
-      path.includes('receipt') ||
-      path.includes('merci') ||
-      path.includes('success')
+      path.includes("/thank") ||
+      path.includes("/order-confirmed") ||
+      path.includes("/confirmation") ||
+      path.includes("/confirmed") ||
+      path.includes("/order_received") ||
+      path.includes("/receipt") ||
+      path.includes("/merci")
     ) {
       return true;
     }
 
-    // 3. URL Query parameter detection
+    // 4. URL Query parameter detection
     const search = window.location.search.toLowerCase();
     if (
-      search.includes('thank') ||
-      search.includes('order_id') ||
-      search.includes('step=thank') ||
-      search.includes('confirmation') ||
-      search.includes('confirmed')
+      search.includes("thank") ||
+      search.includes("order_id") ||
+      search.includes("step=thank") ||
+      search.includes("confirmation") ||
+      search.includes("confirmed")
     ) {
       return true;
     }
 
-    // 4. Standalone Order Summary (outside popup modal)
+    // 5. Standalone Order Summary (outside popup modal)
     try {
-      const standaloneSummary = document.querySelector('.order-summary[is-popup="false"]');
-      if (standaloneSummary && !standaloneSummary.closest('#popup-uae-checkout-adv, .modal, .popup')) {
+      const standaloneSummary = document.querySelector(".order-summary[is-popup=\"false\"]");
+      if (standaloneSummary && !standaloneSummary.closest("#popup-uae-checkout-adv, .modal, .popup")) {
         return true;
       }
     } catch (e) {}
 
-    // 5. Funnelish Order Confirmation Headline detection
+    // 6. Funnelish Order Confirmation Headline detection
     try {
-      const bodyText = (document.body && document.body.innerText) ? document.body.innerText : '';
-      if (bodyText.includes('تم استلام طلبك') || bodyText.includes('طلبك بنجاح')) {
+      const bodyText = (document.body && document.body.innerText) ? document.body.innerText : "";
+      if (bodyText.includes("تم استلام طلبك") || bodyText.includes("طلبك بنجاح")) {
         return true;
       }
     } catch (e) {}
