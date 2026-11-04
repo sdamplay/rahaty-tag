@@ -29,7 +29,11 @@
 
     // 🔵 Morocco Ad Pixels (Same as UAE)
     metaPixelId: "1541768904393736",             // Meta (Facebook) Pixel ID
-    snapPixelId: "6acab76a-fc98-41da-a75a-e96410169595", // Snap Pixel ID
+    snapPixelId: "6acab76a-fc98-41da-a75a-e96410169595", // Old Snap Pixel ID
+    snapPixelIds: [
+      "6acab76a-fc98-41da-a75a-e96410169595",             // Snap Pixel ID 1 (Original)
+      "a051cd5d-62b3-4e1a-87ca-e88882e12d8e"              // Snap Pixel ID 2 (New)
+    ],
     tiktokPixelId: "CMLVVQRC77UDUQCEL31G",       // TikTok Pixel ID
 
     // 🎉 Thank You Page Auto-Redirect & Settings
@@ -150,7 +154,29 @@
   // 🟡 4. SNAP PIXEL INITIALIZER
   // ==========================================================================
   function initSnapPixel() {
-    if (!CONFIG.snapPixelId) return;
+    const pixelIds = (function () {
+      var ids = [];
+      if (Array.isArray(CONFIG.snapPixelIds)) {
+        ids = ids.concat(CONFIG.snapPixelIds);
+      }
+      if (CONFIG.snapPixelId) {
+        if (typeof CONFIG.snapPixelId === 'string' && CONFIG.snapPixelId.indexOf(',') !== -1) {
+          ids = ids.concat(CONFIG.snapPixelId.split(','));
+        } else {
+          ids.push(CONFIG.snapPixelId);
+        }
+      }
+      var cleanIds = [];
+      for (var i = 0; i < ids.length; i++) {
+        var id = (ids[i] || '').trim();
+        if (id && cleanIds.indexOf(id) === -1) {
+          cleanIds.push(id);
+        }
+      }
+      return cleanIds;
+    })();
+
+    if (pixelIds.length === 0) return;
 
     if (!window.snaptr) {
       (function (e, t, n) {
@@ -169,8 +195,10 @@
     }
 
     try {
-      window.snaptr('init', CONFIG.snapPixelId, {
-        user_email: '__INSERT_USER_EMAIL__'
+      pixelIds.forEach(function (id) {
+        window.snaptr('init', id, {
+          user_email: '__INSERT_USER_EMAIL__'
+        });
       });
       window.snaptr('track', 'PAGE_VIEW');
     } catch (e) {
