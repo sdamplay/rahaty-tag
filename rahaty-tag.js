@@ -168,10 +168,9 @@
       phoneCode: "212",
       whatsappNumber: "212727795482",             // 💬 Morocco WhatsApp Number
       metaPixelId: "1541768904393736",             // 🔵 MA Meta Pixel ID (Same as UAE)
-      snapPixelId: "6acab76a-fc98-41da-a75a-e96410169595", // 🟡 MA Snap Pixel ID (Old)
+      snapPixelId: "6acab76a-fc98-41da-a75a-e96410169595", // 🟡 MA Snap Pixel ID
       snapPixelIds: [
-        "6acab76a-fc98-41da-a75a-e96410169595",             // Old Snap Pixel ID
-        "a051cd5d-62b3-4e1a-87ca-e88882e12d8e"              // New Snap Pixel ID
+        "6acab76a-fc98-41da-a75a-e96410169595"
       ],
       tiktokPixelId: "CMLVVQRC77UDUQCEL31G",       // ⚫ MA TikTok Pixel ID (Same as UAE)
       

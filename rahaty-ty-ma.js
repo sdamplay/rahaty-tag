@@ -34,9 +34,9 @@
   var CONFIG = {
     whatsappNumber: "212727795482",
     metaPixelId: "1541768904393736",
+    snapPixelId: "6acab76a-fc98-41da-a75a-e96410169595",
     snapPixelIds: [
-      "6acab76a-fc98-41da-a75a-e96410169595",
-      "a051cd5d-62b3-4e1a-87ca-e88882e12d8e"
+      "6acab76a-fc98-41da-a75a-e96410169595"
     ],
     tiktokPixelId: "CMLVVQRC77UDUQCEL31G",
     currency: "درهم",

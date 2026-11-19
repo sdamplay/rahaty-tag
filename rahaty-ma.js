@@ -7,7 +7,7 @@
  * 
  * Features:
  *  - Meta (Facebook) Pixel: 1541768904393736 -> PageView
- *  - Snapchat Pixel: 6acab76a-fc98-41da-a75a-e96410169595 + a051cd5d-62b3-4e1a-87ca-e88882e12d8e -> PAGE_VIEW
+ *  - Snapchat Pixel: 6acab76a-fc98-41da-a75a-e96410169595 -> PAGE_VIEW
  *  - TikTok Pixel: CMLVVQRC77UDUQCEL31G -> ttq.page()
  *  - WhatsApp Assistance Button Linker (#w-btn, .w-btn): Safe DOM binding
  *  - NO Purchase / Conversion events here (prevents false purchases on funnel steps)
@@ -32,9 +32,9 @@
     currencyCode: "MAD",
     whatsappNumber: "212727795482",
     metaPixelId: "1541768904393736",
+    snapPixelId: "6acab76a-fc98-41da-a75a-e96410169595",
     snapPixelIds: [
-      "6acab76a-fc98-41da-a75a-e96410169595",
-      "a051cd5d-62b3-4e1a-87ca-e88882e12d8e"
+      "6acab76a-fc98-41da-a75a-e96410169595"
     ],
     tiktokPixelId: "CMLVVQRC77UDUQCEL31G"
   };
