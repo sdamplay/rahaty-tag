@@ -43,7 +43,18 @@
 - [تعديل ملف قطر على GitHub](https://github.com/sdamplay/rahaty-tag/edit/main/rahaty-qa.js)
 
 #### 🇲🇦 5. المغرب (COD MA):
-- الكود لـ Funnelish: `<script src="https://tag.rahaty.shop/rahaty-ma.js"></script>`
+- **كود خطوات الفانل (Funnel Steps)**:
+  ```html
+  <script src="https://tag.rahaty.shop/rahaty-ma.js"></script>
+  ```
+  *(يوضع في Funnel Settings -> Tracking Code -> Head Tracking Code أو Body. يشمل بكسل ميتا، تيك توك، 2x سناب، وزر الواتساب)*
+
+- **كود صفحة الشكر (Thank You Page)**:
+  ```html
+  <script src="https://tag.rahaty.shop/rahaty-ty-ma.js"></script>
+  ```
+  *(يوضع في صفحة الشكر Thank You Page -> Page Settings -> Tracking Code -> Body. يطلق Lead + Purchase + CompletePayment + Snap Purchase، ويحول للواتساب بعد 7 ثوانٍ)*
+
 - [تعديل ملف المغرب على GitHub](https://github.com/sdamplay/rahaty-tag/edit/main/rahaty-ma.js)
 
 ---
