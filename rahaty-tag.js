@@ -32,7 +32,12 @@
       whatsappNumber: "13073551993",              // 💬 UAE WhatsApp Number
       metaPixelId: "1541768904393736",             // 🔵 UAE Meta Pixel ID
       snapPixelId: "6acab76a-fc98-41da-a75a-e96410169595", // 🟡 UAE Snap Pixel ID
-      tiktokPixelId: "CMLVVQRC77UDUQCEL31G",       // ⚫ UAE TikTok Pixel ID
+      tiktokPixelId: "CMLVVQRC77UDUQCEL31G",       // ⚫ UAE Primary TikTok Pixel ID
+      tiktokBackupPixelId: "DC2BJR3C77U6OQMIG1I0", // ⚫ UAE Secondary TikTok Pixel ID
+      tiktokPixelIds: [
+        "CMLVVQRC77UDUQCEL31G",
+        "DC2BJR3C77U6OQMIG1I0"
+      ],
       
       socialProof: {
         enabled: true,
@@ -97,7 +102,7 @@
       countryName: "الكويت",
       currency: "د.ك",
       phoneCode: "965",
-      whatsappNumber: "96500000000",              // 💬 Kuwait WhatsApp Number (Update when launching KW)
+      whatsappNumber: "17110441028",              // 💬 Kuwait WhatsApp Number (Update when launching KW)
       metaPixelId: "",                             // 🔵 KW Meta Pixel ID
       snapPixelId: "",                             // 🟡 KW Snap Pixel ID
       tiktokPixelId: "",                           // ⚫ KW TikTok Pixel ID
@@ -172,7 +177,12 @@
       snapPixelIds: [
         "6acab76a-fc98-41da-a75a-e96410169595"
       ],
-      tiktokPixelId: "CMLVVQRC77UDUQCEL31G",       // ⚫ MA TikTok Pixel ID (Same as UAE)
+      tiktokPixelId: "CMLVVQRC77UDUQCEL31G",       // ⚫ MA Primary TikTok Pixel ID
+      tiktokBackupPixelId: "DC2BJR3C77U6OQMIG1I0", // ⚫ MA Backup TikTok Pixel ID
+      tiktokPixelIds: [
+        "CMLVVQRC77UDUQCEL31G",
+        "DC2BJR3C77U6OQMIG1I0"
+      ],
       
       socialProof: {
         enabled: false,
@@ -514,7 +524,12 @@
     }
 
     try {
-      window.ttq.load(CONFIG.tiktokPixelId);
+      const ids = Array.isArray(CONFIG.tiktokPixelIds) && CONFIG.tiktokPixelIds.length > 0
+        ? CONFIG.tiktokPixelIds
+        : [CONFIG.tiktokPixelId, CONFIG.tiktokBackupPixelId].filter(Boolean);
+      ids.forEach(function (id) {
+        if (id) window.ttq.load(id);
+      });
       window.ttq.page();
     } catch (e) {
       console.warn('[Rahaty Tag] TikTok Pixel Init Warning:', e);
