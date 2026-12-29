@@ -948,10 +948,26 @@
         totalPrice = totalPriceElement.textContent.replace(/Total|د\.إ|AED|درهم|MAD|SAR|ر\.س|ريال|KWD|د\.ك|QAR|ر\.ق|;/gi, '').trim();
       }
 
+      if (productDetails.length === 0) {
+        try {
+          const savedRaw = sessionStorage.getItem('rahaty_uae_order_ctx') || localStorage.getItem('rahaty_uae_order_ctx');
+          if (savedRaw) {
+            const savedCtx = JSON.parse(savedRaw);
+            if (savedCtx && savedCtx.product && (!savedCtx.ts || (Date.now() - savedCtx.ts) <= 7200000)) {
+              productDetails.push({ name: savedCtx.product, price: savedCtx.price || '' });
+              if (!totalPrice && savedCtx.price) totalPrice = savedCtx.price;
+            }
+          }
+        } catch (e) {}
+        if (productDetails.length === 0 && window.FUNNEL && window.FUNNEL.name) {
+          productDetails.push({ name: String(window.FUNNEL.name).replace(/\s*[-–]?\s*\[?(?:UAE|AE|KW|SA|QA|MA)\]?/gi, '').trim(), price: totalPrice || '' });
+        }
+      }
+
       let message = '';
       if (productDetails.length > 0) {
         const itemsList = productDetails
-          .map((p, idx) => `منتج ${arabicOrdinals[idx] || (idx + 1)}: ${p.name} - ${p.price} ${currency}`)
+          .map((p, idx) => `منتج ${arabicOrdinals[idx] || (idx + 1)}: ${p.name}${p.price ? ' - ' + p.price + ' ' + currency : ''}`)
           .join('\n');
 
         message = `السلام عليكم 👋
@@ -963,8 +979,9 @@ ${itemsList}
 
 *المبلغ الإجمالي:* ${totalPrice ? totalPrice + ' ' + currency : 'حسب الفاتورة'}`;
       } else {
+        const refUrl = document.referrer || window.location.href;
         message = `السلام عليكم 👋
-لقد قمت بإتمام طلبي الآن عبر الموقع، المرجو تأكيد وحجز طلبي في أسرع وقت ممكن شكراً لكم!`;
+لقد قمت بإتمام طلبي الآن عبر الموقع، المرجو تأكيد وحجز طلبي في أسرع وقت ممكن شكراً لكم!${refUrl ? '\n\n*رابط الصفحة:* ' + refUrl : ''}`;
       }
 
       const encodedMessage = encodeURIComponent(message);
